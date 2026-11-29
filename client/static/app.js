@@ -224,6 +224,13 @@ async function viewLeek(id) {
       </div>
     </div>
     <div class="card" style="margin-top:16px">
+      <h2>Kits <span class="muted">tools/kits.json</span></h2>
+      <div class="row"><select id="kit-select"><option value="">— choisir un kit —</option></select>
+        <button id="kit-apply" class="primary" disabled>Appliquer le kit</button>
+        <label class="row muted" title="Retirer aussi les objets hors kit quand le kit ne peut pas être complété (emplacements laissés vides)"><input type="checkbox" id="kit-exact" style="width:auto;margin:0"> kit exact</label></div>
+      <div id="kit-preview" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
       <h2>Armes équipées <span class="muted">${weapons.length} / ${l.max_weapons}</span></h2>
       <div class="slot-hint">Cliquer sur un objet équipé pour le retirer, sur un objet de l'inventaire pour l'équiper.</div>
       <div class="items">${weapons.map(w => card(w, 'weapon', 'equipped', 'rm-weapon')).join('') || '<span class="muted">aucune</span>'}</div>
@@ -241,6 +248,7 @@ async function viewLeek(id) {
       <h3>Inventaire</h3><div class="items">${inv(S.me.components).map(c => card(c, 'component', freeSlots.length ? '' : 'locked', freeSlots.length ? 'add-comp' : '')).join('') || '<span class="muted">vide</span>'}</div>
     </div>`
 
+  setupKits(l, () => viewLeek(id))
   $('#ai-set').onclick = async () => {
     const path = $('#ai-select').value
     try { await api.post('leek/set-ai', { leek_id: l.id, ai_path: path }); toast(`IA ${path} assignée à ${l.name}`); await loadMe(); viewLeek(id) } catch (e) { toast('Échec : ' + e.message, true) }
@@ -261,6 +269,118 @@ async function viewLeek(id) {
     el.style.opacity = .4
     try { await ops[act](); toast(`${name} : ${verb.toLowerCase()} ✓`); await loadMe(); viewLeek(id) } catch (e) { el.style.opacity = 1; toast(`${verb} ${name} : ${e.message}`, true) }
   }))
+}
+
+/* ----- kits : appliquer un équipement complet en un clic ----- */
+const kitKey = (type, template) => itemName(template)  // nom sans préfixe, comme dans kits.json
+async function loadKits(force) {
+  if (!S.kits || force) S.kits = await call('GET', '/local/kits')
+  return S.kits
+}
+// Où sont équipés les objets absents de l'inventaire : { 'w:laser': ['sebo', …] }
+async function equippedElsewhere(exceptId) {
+  const where = {}
+  for (const lid of Object.keys(S.me.leeks).map(Number).filter(i => i !== exceptId)) {
+    const o = await loadLeek(lid)  // relu à chaque fois : l'équipement a pu changer
+    for (const w of o.weapons || []) (where['w:' + kitKey(1, w.template)] ||= []).push(o.name)
+    for (const c of o.chips || []) (where['c:' + kitKey(2, c.template)] ||= []).push(o.name)
+  }
+  return where
+}
+// Différence entre l'équipement du poireau et le kit.
+// exact = false : si le kit ne peut pas être complété pour un type (objet absent, niveau, place),
+// on ne retire que ce qu'il faut pour faire de la place aux ajouts, pour ne pas laisser d'emplacement vide.
+function kitPlan(l, kit, exact) {
+  const plan = { rm: [], add: [], missing: [], tooHigh: [], keep: 0, over: [], kept: [] }
+  for (const [type, eq, want, inv, max] of [
+    ['w', l.weapons || [], kit.weapons || [], S.me.weapons || [], l.max_weapons],
+    ['c', l.chips || [], kit.chips || [], S.me.chips || [], l.max_chips],
+  ]) {
+    const wantSet = new Set(want)
+    const have = new Set(eq.map(x => kitKey(type, x.template)))
+    const extras = eq.filter(x => !wantSet.has(kitKey(type, x.template)))
+      .map(x => ({ type, id: x.id, template: x.template, name: kitKey(type, x.template) }))
+    let count = eq.length - extras.length, adds = 0, incomplete = false
+    for (const name of want) {
+      if (have.has(name)) { plan.keep++; continue }
+      const it = inv.find(x => x.quantity > 0 && kitKey(type, x.template) === name)
+      const lvl = it ? (S.gd.items[it.template] || {}).level : 0
+      if (!it) { plan.missing.push({ type, name }); incomplete = true }
+      else if (lvl > l.level) { plan.tooHigh.push({ type, name, lvl }); incomplete = true }
+      else if (count >= max) { plan.over.push({ type, name }); incomplete = true }
+      else { plan.add.push({ type, template: it.template, name }); count++; adds++ }
+    }
+    const nRm = exact || !incomplete ? extras.length : Math.max(0, adds - (max - eq.length))
+    plan.rm.push(...extras.slice(0, nRm))
+    plan.kept.push(...extras.slice(nRm))
+  }
+  return plan
+}
+async function setupKits(l, refresh) {
+  const sel = $('#kit-select'), btn = $('#kit-apply'), box = $('#kit-preview')
+  let kits
+  try { kits = await loadKits() } catch (e) { box.innerHTML = `<span class="muted">kits.json illisible : ${esc(e.message)}</span>`; return }
+  if (!Object.keys(kits).length) { box.innerHTML = '<span class="muted">Aucun kit dans tools/kits.json.</span>'; return }
+  sel.innerHTML += Object.keys(kits).map(k => `<option>${esc(k)}</option>`).join('')
+  const typeFr = t => t === 'w' ? 'arme' : 'puce'
+  const chipsOf = (list, cls) => list.map(x => `<span class="badge ${cls}" style="margin:2px">${esc(x.name)}${x.lvl ? ' (niv. ' + x.lvl + ')' : ''}${x.where ? ' — sur ' + esc(x.where) : ''}</span>`).join('')
+  let plan = null
+  $('#kit-exact').onchange = () => sel.onchange()
+  sel.onchange = async () => {
+    btn.disabled = true; box.innerHTML = ''
+    if (!sel.value) return
+    box.innerHTML = '<span class="muted">Calcul…</span>'
+    plan = kitPlan(l, kits[sel.value], $('#kit-exact').checked)
+    if (plan.missing.length) {
+      const where = await equippedElsewhere(l.id)
+      for (const m of plan.missing) m.where = (where[m.type + ':' + m.name] || []).join(', ')
+    }
+    const nothing = !plan.rm.length && !plan.add.length
+    box.innerHTML = `
+      ${nothing ? `<p style="color:var(--win)">${esc(l.name)} porte déjà ce kit${plan.missing.length ? ' (au mieux)' : ''}.</p>` : ''}
+      ${plan.rm.length ? `<div><b>À retirer (${plan.rm.length})</b> ${chipsOf(plan.rm, 'defeat')}</div>` : ''}
+      ${plan.add.length ? `<div style="margin-top:6px"><b>À équiper (${plan.add.length})</b> ${chipsOf(plan.add, 'win')}</div>` : ''}
+      ${plan.missing.length ? `<div style="margin-top:6px"><b>Absents de l'inventaire (${plan.missing.length})</b> ${chipsOf(plan.missing, 'draw')}
+        <div class="muted">Retire-les d'abord de l'autre poireau, ou achète-les.</div></div>` : ''}
+      ${plan.kept.length ? `<div style="margin-top:6px"><b>Gardés faute de remplaçant (${plan.kept.length})</b> ${chipsOf(plan.kept, 'draw')}
+        <div class="muted">Coche « kit exact » pour les retirer quand même.</div></div>` : ''}
+      ${plan.tooHigh.length ? `<div style="margin-top:6px"><b>Niveau trop élevé</b> ${chipsOf(plan.tooHigh, 'draw')}</div>` : ''}
+      ${plan.over.length ? `<div style="margin-top:6px"><b>Plus de place</b> ${chipsOf(plan.over, 'draw')}</div>` : ''}
+      <div class="muted" style="margin-top:6px">${plan.keep} objet(s) déjà en place.</div>`
+    btn.disabled = nothing
+  }
+  btn.onclick = async () => {
+    if (!plan) return
+    const warn = plan.missing.length + plan.tooHigh.length + plan.over.length
+    if (!confirm(`Appliquer le kit ${sel.value} à ${l.name} ?\n\n${plan.rm.length} retrait(s), ${plan.add.length} ajout(s)` +
+      (warn ? `\n${warn} objet(s) du kit ne pourront pas être équipés.` : ''))) return
+    btn.disabled = true; sel.disabled = true
+    const errors = []
+    let done = 0
+    const step = () => { box.innerHTML = `<span class="muted">Application… ${done} / ${plan.rm.length + plan.add.length}</span>` }
+    step()
+    // 1) retraits : libèrent les emplacements et remettent les objets dans l'inventaire
+    for (const r of plan.rm) {
+      try { await (r.type === 'w' ? api.del('leek/remove-weapon', { weapon_id: r.id }) : api.del('leek/remove-chip', { chip_id: r.id })) } catch (e) { errors.push(`retrait ${r.name} : ${e.message}`) }
+      done++; step()
+    }
+    // 2) ajouts : identifiants d'inventaire relus après les retraits
+    await loadMe()
+    for (const a of plan.add) {
+      const inv = (a.type === 'w' ? S.me.weapons : S.me.chips) || []
+      const it = inv.find(x => x.quantity > 0 && x.template === a.template)
+      try {
+        if (!it) throw new Error('plus dans l\'inventaire')
+        await (a.type === 'w' ? api.post('leek/add-weapon', { leek_id: l.id, weapon_id: it.id }) : api.post('leek/add-chip', { leek_id: l.id, chip_id: it.id }))
+        it.quantity--
+      } catch (e) { errors.push(`ajout ${a.name} : ${e.message}`) }
+      done++; step()
+    }
+    await loadMe()
+    if (errors.length) toast(`Kit ${sel.value} appliqué avec ${errors.length} erreur(s) :\n` + errors.join('\n'), true)
+    else toast(`Kit ${sel.value} appliqué à ${l.name} ✓`)
+    refresh()
+  }
 }
 
 /* ----- éditeur d'IA ----- */

@@ -207,6 +207,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, gamedata())
             except Exception as e:  # noqa: BLE001
                 return self._json(502, {"error": "gamedata", "detail": str(e)})
+        if route == "kits":
+            path = os.path.join(os.path.dirname(HERE), "tools", "kits.json")
+            if not os.path.exists(path):
+                return self._json(200, {})
+            with open(path) as f:
+                kits = json.load(f)
+            return self._json(200, {k: v for k, v in kits.items() if isinstance(v, dict)})
         if route == "errors":
             return self._json(200, error_messages())
         if route == "login" and method == "POST":

@@ -17,6 +17,7 @@ variable `LW_TOKEN`). Le mot de passe n'est envoyé qu'à leekwars.com, pour obt
 |---|---|
 | Accueil | talent, habs, combats restants, bilan V/N/D, fiche résumée de chaque poireau, courbe de talent |
 | Poireau | caractéristiques (base / bonus / total), choix de l'IA, armes, puces et composants : clic pour équiper / retirer (avec confirmation), infobulle avec coût, portée et effets |
+| Kits | sur la page d'un poireau : choisir un kit de `tools/kits.json`, voir l'aperçu (à retirer, à équiper, absents de l'inventaire avec le poireau qui les porte, niveau trop élevé), puis appliquer en un clic |
 | IA | liste des fichiers, éditeur (coloration, Ctrl+S), erreurs de compilation cliquables, nouveau fichier |
 | Combats | historique par éleveur ou par poireau, filtre par type, victoires par jour, par type, par adversaire, combats longs |
 | Analyse | pour un combat : dégâts infligés / reçus, soins, déplacements, dégâts par arme ou puce (reconstruits à partir du replay) |
@@ -31,4 +32,7 @@ variable `LW_TOKEN`). Le mot de passe n'est envoyé qu'à leekwars.com, pour obt
 - Les données du jeu (objets, armes, puces, composants) viennent de la page d'accueil du site et sont
   gardées 24 h dans `client/cache/` ; les messages d'erreur LeekScript viennent des traductions du
   client officiel (GitHub).
+- Application d'un kit : les retraits d'abord, puis les ajouts. Si le kit ne peut pas être complété
+  (objet porté par un autre poireau, niveau trop élevé), les objets hors kit sont gardés pour ne pas
+  laisser d'emplacement vide, sauf si « kit exact » est coché. Seules les armes et puces sont concernées.
 - Les modifications (équipement, IA, combats) agissent sur le vrai compte, comme sur le site.
