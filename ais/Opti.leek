@@ -11,7 +11,7 @@ global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
-global STALL_TURNS = 4;     // tours sans avoir frappé le poireau adverse avant d'aller le chercher (duel)
+global STALL_TURNS = 4;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
 global SUPPORT_RANGE = 5;   // portée typique des boosts sur allié
 global FOCUS_MULT = 1.4;    // bonus pour la cible commune de l'équipe (combats à plusieurs)   // en dessous de ce % de ma vie, une case est considérée sûre
 global BOOTS_MIN_SCORE = 500;  // valeur mini d'une attaque pour justifier les bottes
@@ -335,11 +335,9 @@ function execute(plan) {
 				// la case visée a pu ne pas être atteinte (chemin bloqué) : vérifier portée et ligne de vue
 				if (getWeapon() != tool || !canUseWeapon(tool, e)) break;
 				if (useWeapon(e) < 0) break;
-				if (!isSummon(e)) LAST_HIT_TURN = getTurn();
 			} else {
 				if (!canUseChip(tool, e)) break;
 				if (useChip(tool, e) < 0) break;
-				if (!isSummon(e)) LAST_HIT_TURN = getTurn();
 			}
 		}
 	}
@@ -687,13 +685,19 @@ function supportTurn() {
 }
 
 // ---------- sortir des attentes stériles (matchs nuls à 64 tours) ----------
-// dernier tour où j'ai frappé un poireau adverse (les soins et les bulbes ne comptent pas)
-global LAST_HIT_TURN = 1;
+// "signature" du combat : ma vie + la vie des ennemis ; si rien ne bouge pendant STALL_TURNS tours, on chasse
+global LAST_SIG = -1;
+global LAST_CHANGE = 1;
+function updateStall() {
+	var sig = getLife();
+	for (var e in threats()) sig += getLife(e);
+	if (sig != LAST_SIG) { LAST_SIG = sig; LAST_CHANGE = getTurn(); }
+}
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
 	for (var e in threats()) if (!isSummon(e)) leeks++;
-	return leeks == 1 && getTurn() - LAST_HIT_TURN >= STALL_TURNS;
+	return leeks == 1 && getTurn() - LAST_CHANGE >= STALL_TURNS;
 }
 
 // chasse : marcher vers la case d'attaque la plus proche (par le chemin réel, obstacles compris)
@@ -721,6 +725,7 @@ function hunt() {
 if (isSupport()) {
 	supportTurn();
 } else {
+	updateStall();
 	var hunting = false;
 	cleanseIfPoisoned();
 	healSelf(0.4);
