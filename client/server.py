@@ -144,6 +144,17 @@ def error_messages():
     return out
 
 
+KITS = os.path.join(os.path.dirname(HERE), "tools", "kits.json")
+_kits_lock = threading.Lock()
+
+
+def read_kits():
+    if not os.path.exists(KITS):
+        return {}
+    with open(KITS, encoding="utf-8") as f:
+        return json.load(f)
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=STATIC, **kw)
@@ -208,11 +219,9 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 return self._json(502, {"error": "gamedata", "detail": str(e)})
         if route == "kits":
-            path = os.path.join(os.path.dirname(HERE), "tools", "kits.json")
-            if not os.path.exists(path):
-                return self._json(200, {})
-            with open(path) as f:
-                kits = json.load(f)
+            if method == "POST":
+                return self._save_kit(self._body())
+            kits = read_kits()
             return self._json(200, {k: v for k, v in kits.items() if isinstance(v, dict)})
         if route == "errors":
             return self._json(200, error_messages())
@@ -235,6 +244,28 @@ class Handler(SimpleHTTPRequestHandler):
                 os.remove(TOKEN_FILE)
             return self._json(200, {"ok": True})
         return self._json(404, {"error": "not_found"})
+
+    def _save_kit(self, b):
+        """Ajoute ou remplace un kit dans tools/kits.json (même format que le fichier existant)."""
+        name, kit = str(b.get("name", "")).strip(), b.get("kit") or {}
+        if not name or name.startswith("_") or len(name) > 60 or not all(c.isalnum() or c in "_-" for c in name):
+            return self._json(400, {"error": "nom invalide (lettres, chiffres, _ et -)"})
+        clean = {}
+        for k in ("weapons", "chips"):
+            v = kit.get(k)
+            if not isinstance(v, list) or not all(isinstance(x, str) and x for x in v):
+                return self._json(400, {"error": f"liste {k} invalide"})
+            clean[k] = v
+        with _kits_lock:
+            kits = read_kits()
+            if name in kits and not b.get("overwrite"):
+                return self._json(409, {"error": "exists"})
+            kits[name] = clean
+            tmp = KITS + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(kits, f, indent=1, ensure_ascii=False)
+            os.replace(tmp, KITS)
+        return self._json(200, {"ok": True})
 
     def do_GET(self):
         self._dispatch("GET")

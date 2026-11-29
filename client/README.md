@@ -17,7 +17,7 @@ variable `LW_TOKEN`). Le mot de passe n'est envoyé qu'à leekwars.com, pour obt
 |---|---|
 | Accueil | talent, habs, combats restants, bilan V/N/D, fiche résumée de chaque poireau, courbe de talent |
 | Poireau | caractéristiques (base / bonus / total), choix de l'IA, armes, puces et composants : clic pour équiper / retirer (avec confirmation), infobulle avec coût, portée et effets |
-| Kits | sur la page d'un poireau : choisir un kit de `tools/kits.json`, voir l'aperçu (à retirer, à équiper, absents de l'inventaire avec le poireau qui les porte, niveau trop élevé), puis appliquer en un clic |
+| Kits | sur la page d'un poireau : choisir un kit de `tools/kits.json`, voir l'aperçu (à retirer, à équiper, absents de l'inventaire avec le poireau qui les porte, niveau trop élevé), puis appliquer en un clic. Le bouton « Enregistrer l'équipement actuel comme kit » ajoute les armes et puces du poireau à `kits.json` (confirmation si le nom existe déjà) |
 | IA | liste des fichiers, éditeur (coloration, Ctrl+S), erreurs de compilation cliquables, nouveau fichier |
 | Combats | historique par éleveur ou par poireau, filtre par type, victoires par jour, par type, par adversaire, combats longs |
 | Analyse | pour un combat : dégâts infligés / reçus, soins, déplacements, dégâts par arme ou puce (reconstruits à partir du replay) |

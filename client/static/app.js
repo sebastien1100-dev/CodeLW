@@ -227,6 +227,7 @@ async function viewLeek(id) {
       <h2>Kits <span class="muted">tools/kits.json</span></h2>
       <div class="row"><select id="kit-select"><option value="">— choisir un kit —</option></select>
         <button id="kit-apply" class="primary" disabled>Appliquer le kit</button>
+        <button id="kit-save" title="Ajoute les armes et puces actuelles de ce poireau à tools/kits.json">Enregistrer l'équipement actuel comme kit</button>
         <label class="row muted" title="Retirer aussi les objets hors kit quand le kit ne peut pas être complété (emplacements laissés vides)"><input type="checkbox" id="kit-exact" style="width:auto;margin:0"> kit exact</label></div>
       <div id="kit-preview" style="margin-top:10px"></div>
     </div>
@@ -316,8 +317,23 @@ function kitPlan(l, kit, exact) {
   }
   return plan
 }
+async function saveKit(l, kits) {
+  const name = prompt(`Nom du kit (lettres, chiffres, _ et -) :\nIl contiendra les ${(l.weapons || []).length} armes et ${(l.chips || []).length} puces actuelles de ${l.name}.`, 'kit_' + l.name)
+  if (!name) return false
+  const kit = { weapons: (l.weapons || []).map(w => kitKey('w', w.template)), chips: (l.chips || []).map(c => kitKey('c', c.template)) }
+  const send = overwrite => call('POST', '/local/kits', { name: name.trim(), kit, overwrite })
+  try { await send(false) } catch (e) {
+    if (e.status !== 409) { toast('Enregistrement du kit : ' + e.message, true); return false }
+    if (!confirm(`Le kit « ${name} » existe déjà dans kits.json. Le remplacer ?`)) return false
+    try { await send(true) } catch (e2) { toast('Enregistrement du kit : ' + e2.message, true); return false }
+  }
+  toast(`Kit « ${name.trim()} » enregistré dans tools/kits.json`)
+  await loadKits(true)
+  return true
+}
 async function setupKits(l, refresh) {
   const sel = $('#kit-select'), btn = $('#kit-apply'), box = $('#kit-preview')
+  $('#kit-save').onclick = async () => { if (await saveKit(l)) refresh() }
   let kits
   try { kits = await loadKits() } catch (e) { box.innerHTML = `<span class="muted">kits.json illisible : ${esc(e.message)}</span>`; return }
   if (!Object.keys(kits).length) { box.innerHTML = '<span class="muted">Aucun kit dans tools/kits.json.</span>'; return }
