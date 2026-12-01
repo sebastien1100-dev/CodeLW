@@ -890,5 +890,325 @@
     "template": 297
    }
   ]
+ },
+ "mb2_v1_Kador": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "doping",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 292
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 297
+   }
+  ]
+ },
+ "mb2_v2_Kador": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "doping",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 292
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "actuel_comp_Kador": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "doping",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "mb2_v1_Enzo": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb",
+   "resurrection"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 292
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 297
+   }
+  ]
+ },
+ "mb2_v2_Enzo": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb",
+   "resurrection"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 292
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "actuel_comp_Enzo": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "iceberg",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb",
+   "resurrection"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
  }
 }
