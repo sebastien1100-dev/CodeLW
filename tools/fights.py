@@ -2,6 +2,7 @@
 """Combats réels du potager (consomment les combats du jour) et bilan.
 
   python3 tools/fights.py launch --solo 10 --farmer 70   # 10 solos par poireau + 70 combats d'éleveur
+  python3 tools/fights.py team                             # combats d'équipe : tous ceux restants, pour chaque composition
   python3 tools/fights.py report                           # résultats des combats lancés par ce script
   python3 tools/fights.py boss --boss 3                    # 1 combat de boss avec les 4 poireaux + butin obtenu
 
@@ -57,6 +58,28 @@ def launch(solo, farmer):
     print("lancés :", sum(1 for e in log if "result" not in e))
 
 
+def team():
+    """Combats d'équipe (compteur séparé des combats du jour) avec nos compositions d'équipe.
+    Les compositions sont partagées avec les coéquipiers ; chaque composition a son propre compteur."""
+    log = load_log()
+    n = 0
+    for comp in lw.get("garden/get")["garden"].get("my_compositions", []):
+        for _ in range(comp["fights"]):
+            for _attempt in range(3):
+                ops = lw.get(f"garden/get-composition-opponents/{comp['id']}").get("opponents", [])
+                if not ops:
+                    break
+                o = random.choice(ops)
+                r = lw.api("POST", "garden/start-team-fight", composition_id=comp["id"], target_id=o["id"])
+                if isinstance(r, dict) and "fight" in r:
+                    log.append({"fight": r["fight"], "mode": "team", "name": "équipe " + comp["name"],
+                                "opp": o.get("name"), "opp_talent": o.get("talent")})
+                    n += 1
+                    break
+    save_log(log)
+    print("combats d'équipe lancés :", n)
+
+
 def report():
     log = load_log()
     stats = {}
@@ -66,7 +89,8 @@ def report():
             r = lw.wait_fight(e["fight"])
             if not r:
                 continue
-            mine = 1 if any(l.get("farmer") == lw.FARMER_ID for l in r["leeks1"]) else 2
+            ours = set(lw.LEEKS.values())  # en équipe, notre camp contient aussi des poireaux de coéquipiers
+            mine = 1 if any(l.get("farmer") == lw.FARMER_ID or l.get("id") in ours for l in r["leeks1"]) else 2
             e["result"] = "N" if r["winner"] == 0 else ("V" if r["winner"] == mine else "D")
             e["errors"] = lw.ai_errors(e["fight"])
         s = stats.setdefault(e["name"], {"V": 0, "D": 0, "N": 0})
@@ -117,11 +141,14 @@ def main():
     s.add_argument("--solo", type=int, default=0, help="combats solo par poireau")
     s.add_argument("--farmer", type=int, default=0, help="combats d'éleveur (4 contre 4)")
     sub.add_parser("report")
+    sub.add_parser("team")
     s = sub.add_parser("boss")
     s.add_argument("--boss", type=int, default=3, help="1 nasu_samurai (niv 100), 2 fennel_king (200), 3 evil_pumpkin (300), 1023 fennel_pumpkin (300)")
     args = p.parse_args()
     if args.cmd == "launch":
         launch(args.solo, args.farmer)
+    elif args.cmd == "team":
+        team()
     elif args.cmd == "boss":
         boss(args.boss)
     else:
