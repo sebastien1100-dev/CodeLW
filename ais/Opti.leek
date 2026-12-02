@@ -11,6 +11,7 @@ global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
+global CHEST_KILL_BONUS = 3000;  // chasse aux coffres : bonus pour achever un coffre (x valeur)
 global CHEST_MULT = 1.5;    // chasse aux coffres : priorité des coffres (x valeur du coffre)
 global STALL_TURNS = 4;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
 global SUPPORT_RANGE = 5;   // portée typique des boosts sur allié
@@ -279,7 +280,11 @@ function targetScore(e, dmg) {
 	var s = min(dmg, life);
 	if (dmg >= life) s += KILL_BONUS + life * 0.5;
 	if (isSummon(e)) s *= SUMMON_WEIGHT;
-	if (isChestHunt() && chestValue(e) > 0) s *= CHEST_MULT * chestValue(e);
+	if (isChestHunt() && chestValue(e) > 0) {
+		// le butin va surtout à celui qui achève le coffre : gros bonus pour le coup final
+		s *= CHEST_MULT * chestValue(e);
+		if (dmg >= getLife(e)) s += CHEST_KILL_BONUS * chestValue(e);
+	}
 	if (count(getAliveAllies()) > 1 && e == focusTarget()) s *= FOCUS_MULT;
 	return s - ret * 1.5;
 }
