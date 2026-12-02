@@ -12,7 +12,8 @@ global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de 
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
 global CHEST_KILL_BONUS = 3000;  // chasse aux coffres : bonus pour achever un coffre (x valeur)
-global CHEST_MULT = 1.5;    // chasse aux coffres : priorité des coffres (x valeur du coffre)
+global CHEST_CHIP_W = 0.05;  // chasse aux coffres : valeur d'un tir qui n'achève pas le coffre (il se soigne)
+global CHEST_REACH = 7;      // chasse aux coffres : portée de riposte d'un coffre (estimation)
 global STALL_TURNS = 4;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
 global SUPPORT_RANGE = 5;   // portée typique des boosts sur allié
 global FOCUS_MULT = 1.4;    // bonus pour la cible commune de l'équipe (combats à plusieurs)   // en dessous de ce % de ma vie, une case est considérée sûre
@@ -281,9 +282,10 @@ function targetScore(e, dmg) {
 	if (dmg >= life) s += KILL_BONUS + life * 0.5;
 	if (isSummon(e)) s *= SUMMON_WEIGHT;
 	if (isChestHunt() && chestValue(e) > 0) {
-		// le butin va surtout à celui qui achève le coffre : gros bonus pour le coup final
-		s *= CHEST_MULT * chestValue(e);
+		// un coffre se soigne entièrement à chaque tour : l'entamer ne sert à rien ;
+		// le butin va à celui qui l'achève : on ne le vise que pour le coup final
 		if (dmg >= getLife(e)) s += CHEST_KILL_BONUS * chestValue(e);
+		else s *= CHEST_CHIP_W;
 	}
 	if (count(getAliveAllies()) > 1 && e == focusTarget()) s *= FOCUS_MULT;
 	return s - ret * 1.5;
@@ -469,6 +471,12 @@ function danger(cell) {
 		// sans ligne de vue depuis sa position actuelle, il doit encore se déplacer pour tirer
 		if (!lineOfSight(getCell(e), cell, [getCell(e), getCell()])) dmg *= LOS_FACTOR;
 		total += dmg;
+	}
+	if (isChestHunt()) {
+		// un coffre vivant frappe tout ce qui est à sa portée (environ 7 cases, force 1000 à 2000)
+		for (var e in getAliveEnemies()) {
+			if (chestValue(e) > 0 && getCellDistance(cell, getCell(e)) <= CHEST_REACH) total += max(1000, 3 * getTotalLife());
+		}
 	}
 	return max(0, total * shield - getAbsoluteShield());
 }
