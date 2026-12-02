@@ -11,6 +11,7 @@ global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
+global CHEST_MULT = 1.5;    // chasse aux coffres : priorité des coffres (x valeur du coffre)
 global STALL_TURNS = 4;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
 global SUPPORT_RANGE = 5;   // portée typique des boosts sur allié
 global FOCUS_MULT = 1.4;    // bonus pour la cible commune de l'équipe (combats à plusieurs)   // en dessous de ce % de ma vie, une case est considérée sûre
@@ -102,6 +103,15 @@ function threats() {
 	for (var e in getAliveEnemies()) if (!isStatic(e)) push(res, e);
 	return count(res) > 0 ? res : getAliveEnemies();
 }
+// chasse aux coffres : les coffres sont des cibles prioritaires (diamant > fer > bois)
+function isChestHunt() { return getFightType() == FIGHT_TYPE_CHEST_HUNT; }
+function chestValue(e) {
+	var n = getName(e);
+	if (n == "diamond_chest") return 3;
+	if (n == "iron_chest") return 2;
+	if (n == "wood_chest") return 1.5;
+	return 0;
+}
 function isBossObjective(e) {
 	var n = getName(e);
 	return n == "graal" || n == "red_crystal" || n == "green_crystal" || n == "blue_crystal" || n == "yellow_crystal";
@@ -119,6 +129,10 @@ function foes() {
 		var safe = [];
 		for (var e in res) if (!isBossObjective(e)) push(safe, e);
 		return safe;  // peut être vide : on n'attaque rien plutôt que de risquer l'Apocalypse
+	}
+	// chasse aux coffres : on ajoute les coffres (immobiles) aux cibles
+	if (isChestHunt()) {
+		for (var e in getAliveEnemies()) if (chestValue(e) > 0 && !inArray(res, e)) push(res, e);
 	}
 	return count(res) > 0 ? res : getAliveEnemies();
 }
@@ -265,6 +279,7 @@ function targetScore(e, dmg) {
 	var s = min(dmg, life);
 	if (dmg >= life) s += KILL_BONUS + life * 0.5;
 	if (isSummon(e)) s *= SUMMON_WEIGHT;
+	if (isChestHunt() && chestValue(e) > 0) s *= CHEST_MULT * chestValue(e);
 	if (count(getAliveAllies()) > 1 && e == focusTarget()) s *= FOCUS_MULT;
 	return s - ret * 1.5;
 }
