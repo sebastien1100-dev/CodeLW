@@ -9,6 +9,7 @@ clé API Leek Wars (aucun secret dans le dépôt).
 | `capital.py` | Barème du capital, conversion achats ↔ stats |
 | `bench.py` | Bancs de test gratuits (scénarios) : duel, A/B, clones de répartition, 4 contre 4 |
 | `fights.py` | Lancement des **vrais** combats du jour et bilan (consomme les combats) |
+| `tournament.py` | Tournois d'IA : manches de la semaine, rejouer une manche avec ses poireaux imposés |
 | `resources.py` | Composants utiles (PT, PM, cœurs, RAM) : fabricables ou ressources manquantes (lecture seule) |
 | `kits.json` | Équipements à tester (`--kit`) |
 | `builds.json` | Répartitions de capital à tester (`--build`) |

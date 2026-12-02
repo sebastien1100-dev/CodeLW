@@ -540,7 +540,7 @@ function bulbAI() {
 			if (!canUseChip(c, e) && getMP() > 0) {
 				var cells = getCellsToUseChip(c, e);
 				var best = null, bd = 1000;
-				for (var cell in cells) {
+				if (cells != null) for (var cell in cells) {
 					var l = getPathLength(getCell(), cell);
 					if (l != null && l <= getMP() && l < bd) { bd = l; best = cell; }
 				}
@@ -584,7 +584,11 @@ function summonBulbs() {
 //  Rôle soutien (poireau "science") : booste, protège et soigne les alliés
 // =====================================================================
 global SUPPORT_MIN_SCIENCE = 200;
-function isSupport() { return getScience() >= SUPPORT_MIN_SCIENCE; }
+// soutien seulement sans stat offensive : beaucoup de science, et moins de 200 en force comme en magie
+// (un poireau magie ou force qui a aussi de la science reste attaquant)
+function isSupport() {
+	return getScience() >= SUPPORT_MIN_SCIENCE && getStrength() < 200 && getMagic() < 200;
+}
 
 // alliés combattants (poireaux, pas les bulbes), le plus proche de l'ennemi d'abord
 function fighters() {
