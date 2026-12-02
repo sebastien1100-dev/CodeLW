@@ -1314,5 +1314,35 @@
     "template": 376
    }
   ]
+ },
+ "meta_force_dps": {
+  "weapons": [
+   "rhino",
+   "m_laser",
+   "heavy_sword",
+   "katana"
+  ],
+  "chips": [
+   "regeneration",
+   "liberation",
+   "antidote",
+   "remission",
+   "armoring",
+   "elevation",
+   "steroid",
+   "adrenaline",
+   "serum",
+   "protein",
+   "teleportation",
+   "vaccine",
+   "knowledge",
+   "lightning",
+   "stalactite",
+   "motivation",
+   "iceberg",
+   "metallic_bulb",
+   "meteorite",
+   "rockfall"
+  ]
  }
 }
