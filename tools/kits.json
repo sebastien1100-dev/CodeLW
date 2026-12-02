@@ -1344,5 +1344,206 @@
    "meteorite",
    "rockfall"
   ]
- }
+ },
+ "kassbi_sebo": {
+  "weapons": [
+   "rhino",
+   "electrisor",
+   "katana",
+   "m_laser"
+  ],
+  "chips": [
+   "ferocity",
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "remission",
+   "carapace",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "protein",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "kassbi_jessy": {
+  "weapons": [
+   "katana",
+   "grenade_launcher",
+   "rhino",
+   "m_laser"
+  ],
+  "chips": [
+   "ferocity",
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "remission",
+   "carapace",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "protein",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "kassbi_Enzo": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "flash",
+   "devil_strike",
+   "carapace",
+   "spark",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "burning",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "kassbi_Kador": {
+  "weapons": [
+   "katana",
+   "grenade_launcher",
+   "rhino",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "ferocity",
+   "carapace",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "protein",
+   "doping",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "_doc_kassbi": "Kits proposés par le modèle best_loadout de Kassbi (échanges 1 pour 1 depuis l'équipement du 02/12)"
 }
