@@ -197,7 +197,7 @@ function reachable(mp) {
 	var x0 = getCellX(from), y0 = getCellY(from);
 	for (var dx = -mp; dx <= mp; dx++) {
 		var r = mp - abs(dx);
-		if (busy(0.4)) break;
+		if (busy(0.5)) break;
 		for (var dy = -r; dy <= r; dy++) {
 			if (dx == 0 && dy == 0) continue;
 			var c = getCellFromXY(x0 + dx, y0 + dy);
@@ -342,7 +342,7 @@ function planAttack(tp) {
 	for (var e in foes()) if (e != ft && !isSummon(e)) push(order, e);
 	for (var e in foes()) if (e != ft && isSummon(e)) push(order, e);
 	for (var e in order) {
-		if (busy(0.6)) break;
+		if (busy(0.8)) break;
 		var usable = [];
 		var sets = [];
 		for (var tool in DMG_TOOLS) {
@@ -357,7 +357,7 @@ function planAttack(tp) {
 		if (count(usable) == 0) continue;
 		var memo = [:];
 		for (var cell : var dist in reach) {
-			if (busy(0.7)) break;
+			if (busy(0.88)) break;
 			var mask = "";
 			var tools = [];
 			for (var i = 0; i < count(usable); i++) {
@@ -376,7 +376,7 @@ function planAttack(tp) {
 			if (r == null) { r = bestCombo(tools, e, tp, extra); memo[mask] = r; }
 			if (r[0] <= 0) continue;
 			var sc = targetScore(e, r[0]) - dist * 15;
-			if (!aggressive) {
+			if (!aggressive && !busy(0.5)) {
 				// attaquer depuis une case menacée coûte cher, surtout sans PM pour repartir
 				var dg = danger(cell);
 				if (dg > 0) sc -= dg * DANGER_W * (getMP() - dist <= 1 ? 1 : 0.5);
@@ -504,7 +504,19 @@ function enemyProfile(e) {
 }
 
 // dégâts que les ennemis peuvent m'infliger sur `cell` à leur prochain tour (estimation prudente)
+// mis en cache pour le tour : planAttack et position() évaluent souvent les mêmes cases
+global DANGER_CACHE = [:];
+global DANGER_KEY = "";
 function danger(cell) {
+	var key = getTurn() + ":" + getEntity() + ":" + getRelativeShield() + ":" + getAbsoluteShield();
+	if (key != DANGER_KEY) { DANGER_CACHE = [:]; DANGER_KEY = key; }
+	var cached = DANGER_CACHE[cell];
+	if (cached != null) return cached;
+	var v = dangerRaw(cell);
+	DANGER_CACHE[cell] = v;
+	return v;
+}
+function dangerRaw(cell) {
 	var total = 0;
 	var shield = 1 - getRelativeShield() / 100;
 	for (var e in threats()) {
@@ -853,6 +865,7 @@ function hunt() {
 		var cells = cellsFor(tool, target);
 		if (cells == null) continue;
 		for (var c : var v in cells) {
+			if (busy(0.8)) break;
 			var l = getPathLength(getCell(), c);
 			if (l != null && l < bestLen) { bestLen = l; best = c; }
 		}
