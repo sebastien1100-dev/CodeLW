@@ -1,0 +1,49 @@
+// Tortue : IA d'adversaire pour le banc (jamais utilisée en vrai combat).
+// Imite les poireaux qui font match nul contre nous : soin et protections dès que possible,
+// tir seulement s'il ne faut pas trop s'avancer, puis repli à distance maximale.
+
+function useOn(chip, target) {
+	if (getCooldown(chip) == 0 && getChipCost(chip) <= getTP() && canUseChip(chip, target)) return useChip(chip, target) > 0;
+	return false;
+}
+function hasType(effects, types) {
+	for (var ef in effects) if (inArray(types, ef[0])) return true;
+	return false;
+}
+var me = getEntity();
+var e = getNearestEnemy();
+var HEAL = [EFFECT_HEAL];
+var SHIELD = [EFFECT_RELATIVE_SHIELD, EFFECT_ABSOLUTE_SHIELD, EFFECT_RAW_ABSOLUTE_SHIELD, EFFECT_BOOST_MAX_LIFE];
+var DMG = [EFFECT_DAMAGE, EFFECT_POISON];
+
+// 1. soins et protections
+for (var c in getChips()) {
+	var ef = getChipEffects(c);
+	if (hasType(ef, DMG)) continue;
+	if (hasType(ef, HEAL) && getLife() < getTotalLife() * 0.9) useOn(c, me);
+	else if (hasType(ef, SHIELD)) useOn(c, me);
+	else if (hasType(ef, [EFFECT_RAW_BUFF_STRENGTH, EFFECT_BUFF_STRENGTH, EFFECT_RAW_BUFF_RESISTANCE, EFFECT_BUFF_RESISTANCE, EFFECT_RAW_BUFF_AGILITY, EFFECT_BUFF_AGILITY])) useOn(c, me);
+}
+
+// 2. tir, en ne s'avançant que de la moitié de ses PM au plus
+if (e != null) {
+	var budget = floor(getMP() / 2);
+	for (var w in getWeapons()) {
+		if (!canUseWeapon(w, e) && budget > 0) {
+			var cells = getCellsToUseWeapon(w, e);
+			if (cells != null && count(cells) > 0) budget -= moveTowardCells(cells, budget);
+		}
+		if (canUseWeapon(w, e)) {
+			if (getWeapon() != w) { if (getTP() < getWeaponCost(w) + 1) continue; setWeapon(w); }
+			while (getTP() >= getWeaponCost(w) && canUseWeapon(w, e) && useWeapon(e) > 0) {}
+		}
+	}
+	for (var c in getChips()) {
+		if (!hasType(getChipEffects(c), DMG)) continue;
+		while (useOn(c, e)) {}
+	}
+	// 3. repli
+	if (isAlive(e)) moveAwayFrom(e);
+}
+// soins avec les PT restants
+for (var c in getChips()) if (hasType(getChipEffects(c), HEAL) && getLife() < getTotalLife()) useOn(c, me);

@@ -146,8 +146,9 @@ def team(args):
 
 def real(args, ai):
     """Nos poireaux (vrais, ou clones via --clone) contre les adversaires réels qui nous ont battus (opponents.json)."""
-    data = load("opponents.json")
-    strip = lambda e: {k: v for k, v in e.items() if not k.startswith("_")}  # noqa: E731
+    data = load(getattr(args, "data", None) or "opponents.json")
+    opp_ai = getattr(args, "opp_ai_real", None)
+    strip = lambda e: {k: v for k, v in e.items() if not k.startswith("_")} | ({"ai": opp_ai} if opp_ai else {})  # noqa: E731
     clones = {}
     for c in getattr(args, "clone", None) or []:
         name, spec = c.split("=")
@@ -209,6 +210,8 @@ def main():
     s.add_argument("--hero", choices=list(lw.LEEKS), help="mode solo : ce poireau contre tous (sinon le poireau qui a perdu)")
     s.add_argument("--clone", action="append", help="remplacer un poireau par un clone : nom=répartition[:kit]")
     s.add_argument("--kit", help="équipement (kits.json, composants compris) pour --hero")
+    s.add_argument("--data", help="fichier d'adversaires dans tools/ (défaut opponents.json)")
+    s.add_argument("--opp-ai", dest="opp_ai_real", help="IA des adversaires (défaut @expert), ex. un fichier de l'éditeur")
     s = sub.add_parser("upload")
     s.add_argument("file")
     s.add_argument("--as", dest="target", required=True, help="chemin du fichier sur Leek Wars")

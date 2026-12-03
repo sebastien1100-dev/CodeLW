@@ -2,6 +2,7 @@
 """Recopie les adversaires réels qui nous ont battus, pour les rejouer en scénario de test.
 
   python3 tools/opponents.py collect --days 3      # écrit tools/opponents.json
+  python3 tools/opponents.py collect --days 7 --draws-only --out tools/opponents_draws.json
 
 Chaque adversaire devient un poireau "inline" de scénario : mêmes stats finales (composants compris),
 mêmes armes et puces. Leur vraie IA n'est pas accessible : ils sont pilotés par l'IA des bots "@expert".
@@ -36,7 +37,7 @@ def inline(leek_id):
     return entry
 
 
-def collect(days, with_draws=False):
+def collect(days, with_draws=False, draws_only=False, out=OUT):
     hist = {}
     for x in lw.get(f"history/get-farmer-history/{lw.FARMER_ID}").get("fights", []):
         hist[x["id"]] = x
@@ -51,8 +52,10 @@ def collect(days, with_draws=False):
         ids1 = [l["id"] if isinstance(l, dict) else l for l in x["leeks1"]]
         ids2 = [l["id"] if isinstance(l, dict) else l for l in x["leeks2"]]
         side = 1 if any(i in lw.LEEKS.values() for i in ids1) else 2
-        if x["winner"] == side or (x["winner"] == 0 and not with_draws):
+        if x["winner"] == side or (x["winner"] == 0 and not with_draws and not draws_only):
             continue  # on garde les défaites (et les nuls si demandé)
+        if draws_only and x["winner"] != 0:
+            continue
         opp_ids = ids2 if side == 1 else ids1
         entries = []
         for i in opp_ids:
@@ -64,10 +67,10 @@ def collect(days, with_draws=False):
             solo.append({"fight": x["id"], "vs": [n for n, v in lw.LEEKS.items() if v in ids1 + ids2][0], "opp": entries[0]})
         elif x["type"] == 1 and len(entries) == len(opp_ids):
             teams.append({"fight": x["id"], "opp": entries})
-    with open(OUT, "w") as f:
+    with open(out, "w") as f:
         json.dump({"collected": time.strftime("%Y-%m-%d %H:%M"), "days": days, "solo": solo, "teams": teams},
                   f, indent=1, ensure_ascii=False)
-    print(f"{len(solo)} adversaires solo et {len(teams)} équipes (4 contre 4) -> {OUT}")
+    print(f"{len(solo)} adversaires solo et {len(teams)} équipes (4 contre 4) -> {out}")
 
 
 def main():
@@ -76,8 +79,10 @@ def main():
     s = sub.add_parser("collect")
     s.add_argument("--days", type=int, default=3)
     s.add_argument("--draws", action="store_true", help="inclure aussi les matchs nuls")
+    s.add_argument("--draws-only", action="store_true", help="seulement les matchs nuls")
+    s.add_argument("--out", default=OUT, help="fichier de sortie (défaut tools/opponents.json)")
     args = p.parse_args()
-    collect(args.days, args.draws)
+    collect(args.days, args.draws, args.draws_only, args.out)
 
 
 if __name__ == "__main__":
