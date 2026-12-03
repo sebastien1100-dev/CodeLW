@@ -21,6 +21,11 @@ global BOOTS_MIN_SCORE = 500;  // valeur mini d'une attaque pour justifier les b
 global POISON_WEIGHT = 0.6;     // un poison vaut moins qu'un dégât direct (peut être soigné / dilué)
 global SUMMON_WEIGHT = 0.5;     // priorité plus faible sur les bulbes
 global KILL_BONUS = 400;        // bonus pour un kill ce tour
+global LASER_ENEMY_W = 1;       // laser : valeur des dégâts sur un autre ennemi de la ligne
+global LASER_ALLY_W = 1.5;      // laser : coût des dégâts sur un allié ou un de nos bulbes
+global USE_LASER_LINE = false;  // testé neutre sur le banc (03/12)
+global USE_STANCE = true;
+global STANCE_WINDOW = 5;       // tours observés pour juger la posture d'un ennemi
 
 // ---------- classification des outils (une seule fois) ----------
 global DMG_TOOLS;     // armes + puces qui font des dégâts / poison
@@ -147,8 +152,12 @@ function nearestFoe() {
 	return best;
 }
 // on passe à l'offensive en fin de partie (pour éviter les matchs nuls)
-function isAggressive() { return getTurn() > AGGRO_TURN; }
+function isAggressive() { return getTurn() > AGGRO_TURN || enemiesTurtle(); }
 
+
+// budget d'opérations : vrai quand on a déjà consommé cette fraction du maximum du tour
+// (les bulbes n'ont qu'un cœur, et un combat d'équipe peut compter plus de 30 entités)
+function busy(f) { return getOperations() > getMaxOperations() * f; }
 
 function toolCost(tool) { return TOOL_INFO[tool][0]; }
 function isW(tool) { return TOOL_INFO[tool][6]; }
@@ -188,6 +197,7 @@ function reachable(mp) {
 	var x0 = getCellX(from), y0 = getCellY(from);
 	for (var dx = -mp; dx <= mp; dx++) {
 		var r = mp - abs(dx);
+		if (busy(0.4)) break;
 		for (var dy = -r; dy <= r; dy++) {
 			if (dx == 0 && dy == 0) continue;
 			var c = getCellFromXY(x0 + dx, y0 + dy);
@@ -208,9 +218,37 @@ function cellsFor(tool, e) {
 	return s;
 }
 
+// ---------- laser : la ligne touche tout ce qu'elle traverse ----------
+function isLaser(tool) {
+	return isW(tool) ? getWeaponArea(tool) == AREA_LASER_LINE : getChipArea(tool) == AREA_LASER_LINE;
+}
+// valeur ajoutée (ou retirée) par un tir de laser depuis `cell` vers e, en plus des dégâts sur e
+function laserExtra(tool, cell, e) {
+	var tc = getCell(e);
+	var dx = getCellX(tc) - getCellX(cell), dy = getCellY(tc) - getCellY(cell);
+	var sx = dx > 0 ? 1 : (dx < 0 ? -1 : 0), sy = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+	if (sx == 0 && sy == 0) return 0;
+	var minR = isW(tool) ? getWeaponMinRange(tool) : getChipMinRange(tool);
+	var maxR = isW(tool) ? getWeaponMaxRange(tool) : getChipMaxRange(tool);
+	var x = getCellX(cell), y = getCellY(cell);
+	var v = 0;
+	for (var k = 1; k <= maxR; k++) {
+		var c = getCellFromXY(x + k * sx, y + k * sy);
+		if (c == null || isObstacle(c)) break;
+		if (k < minR) continue;
+		var o = getEntityOnCell(c);
+		if (o == null || o < 0 || o == e || o == ME || !isAlive(o)) continue;
+		var d = min(hitValue(tool, o), getLife(o));
+		if (isAlly(o)) v -= d * LASER_ALLY_W + (d >= getLife(o) ? getLife(o) : 0);
+		else if (isChestHunt() && chestValue(o) > 0) { if (d < getLife(o)) v -= 200; }
+		else if (!isInvincible(o)) v += d * (isSummon(o) ? SUMMON_WEIGHT : 1) * LASER_ENEMY_W;
+	}
+	return v;
+}
+
 // sac à dos par groupe : meilleur combo de tools sur e avec tp PT
 // renvoie [valeur, [[tool, nb], ...]]
-function bestCombo(tools, e, tp) {
+function bestCombo(tools, e, tp, bonus) {
 	var cur = getWeapon();
 	var best = [];
 	var pick = [];
@@ -226,6 +264,7 @@ function bestCombo(tools, e, tp) {
 			else if (getChipCooldown(tool) > 0) maxUses = 1;
 		}
 		var hv = hitValue(tool, e);
+		if (bonus != null && bonus[tool] != null) hv += bonus[tool];
 		var nb = [];
 		var nbest = [];
 		for (var t = 0; t <= tp; t++) {
@@ -296,7 +335,14 @@ function planAttack(tp) {
 	var aggressive = isAggressive();
 	var reach = reachable(getMP());
 	var best = null;
-	for (var e in foes()) {
+	// poireaux d'abord, cible commune en tête, bulbes ensuite : si le budget manque, on a vu l'essentiel
+	var order = [];
+	var ft = count(getAliveAllies()) > 1 ? focusTarget() : null;
+	if (ft != null) push(order, ft);
+	for (var e in foes()) if (e != ft && !isSummon(e)) push(order, e);
+	for (var e in foes()) if (e != ft && isSummon(e)) push(order, e);
+	for (var e in order) {
+		if (busy(0.6)) break;
 		var usable = [];
 		var sets = [];
 		for (var tool in DMG_TOOLS) {
@@ -311,6 +357,7 @@ function planAttack(tp) {
 		if (count(usable) == 0) continue;
 		var memo = [:];
 		for (var cell : var dist in reach) {
+			if (busy(0.7)) break;
 			var mask = "";
 			var tools = [];
 			for (var i = 0; i < count(usable); i++) {
@@ -318,8 +365,15 @@ function planAttack(tp) {
 				else mask += "0";
 			}
 			if (count(tools) == 0) continue;
+			var extra = null;
+			if (USE_LASER_LINE) {
+				for (var t in tools) if (isLaser(t)) {
+					var x = laserExtra(t, cell, e);
+					if (x != 0) { if (extra == null) extra = [:]; extra[t] = x; mask += "|" + t + ":" + round(x); }
+				}
+			}
 			var r = memo[mask];
-			if (r == null) { r = bestCombo(tools, e, tp); memo[mask] = r; }
+			if (r == null) { r = bestCombo(tools, e, tp, extra); memo[mask] = r; }
 			if (r[0] <= 0) continue;
 			var sc = targetScore(e, r[0]) - dist * 15;
 			if (!aggressive) {
@@ -490,6 +544,7 @@ function position() {
 	var bestCell = getCell();
 	var bestScore = -1000000;
 	for (var cell : var dist in reach) {
+		if (busy(0.85)) break;
 		var seen = 0;
 		var minD = 1000;
 		for (var e in threats()) {
@@ -577,7 +632,9 @@ function bulbAI() {
 			while (getCooldown(c) == 0 && useChip(c, e) > 0) {}
 		}
 	}
-	position();
+	// placement complet seulement s'il reste du budget ; sinon simple repli loin de l'ennemi le plus proche
+	if (!busy(0.3)) position();
+	else if (e != null && isAlive(e) && getMP() > 0) moveAwayFrom(e);
 }
 
 // invoque les bulbes prêts (les plus chers d'abord), sur une case libre loin des ennemis
@@ -671,6 +728,7 @@ function supportCell(allies, dangerWeight) {
 	var front = allies[0];
 	var best = getCell(), bestSc = -1000000;
 	for (var cell : var dist in reach) {
+		if (busy(0.8)) break;
 		var near = 0;
 		for (var a in allies) {
 			var ac = getCell(a);
@@ -725,6 +783,58 @@ function updateStall() {
 	for (var e in threats()) sig += getLife(e);
 	if (sig != LAST_SIG) { LAST_SIG = sig; LAST_CHANGE = getTurn(); }
 }
+// ---------- posture de l'adversaire ----------
+// en fin de tour on note la case et la vie de chaque ennemi ; au tour suivant on regarde ce qu'il a fait :
+// fuir ou se soigner = défensif ; avancer ou me frapper = agressif
+global SEEN = [:];        // ennemi -> [case, vie] à la fin de mon tour
+global SEEN_MY_CELL = -1;
+global SEEN_MY_LIFE = -1;
+global STANCE = [:];      // ennemi -> liste des derniers tours : +1 défensif, -1 agressif, 0 neutre
+function observeStances() {
+	if (SEEN_MY_CELL < 0) return;
+	var lost = SEEN_MY_LIFE - getLife();
+	var leeks = 0;
+	for (var e in threats()) if (!isSummon(e)) leeks++;
+	for (var e : var s in SEEN) {
+		if (!isAlive(e)) continue;
+		var dd = getCellDistance(SEEN_MY_CELL, getCell(e)) - getCellDistance(SEEN_MY_CELL, s[0]);
+		var v = 0;
+		if (dd >= 1) v++;
+		if (dd <= -1) v--;
+		if (getLife(e) > s[1]) v++;
+		if (lost > 0 && leeks == 1) v--;
+		var h = STANCE[e];
+		if (h == null) h = [];
+		push(h, v);
+		if (count(h) > STANCE_WINDOW) h = arraySlice(h, count(h) - STANCE_WINDOW);
+		STANCE[e] = h;
+	}
+}
+function rememberTurn() {
+	SEEN = [:];
+	for (var e in threats()) if (!isSummon(e)) SEEN[e] = [getCell(e), getLife(e)];
+	SEEN_MY_CELL = getCell();
+	SEEN_MY_LIFE = getLife();
+}
+function isDefensive(e) {
+	var h = STANCE[e];
+	if (h == null || count(h) < 2) return false;
+	var d = 0, a = 0;
+	for (var v in h) { if (v > 0) d++; else if (v < 0) a++; }
+	return d >= a + 2;
+}
+// tous les poireaux ennemis jouent la défense : attendre ne mène qu'au match nul
+function enemiesTurtle() {
+	if (!USE_STANCE) return false;
+	var n = 0;
+	for (var e in threats()) {
+		if (isSummon(e)) continue;
+		if (!isDefensive(e)) return false;
+		n++;
+	}
+	return n > 0;
+}
+
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
@@ -758,6 +868,7 @@ if (isSupport()) {
 	supportTurn();
 } else {
 	updateStall();
+	observeStances();
 	var hunting = false;
 	cleanseIfPoisoned();
 	healSelf(0.4);
@@ -795,7 +906,7 @@ if (isSupport()) {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
 		summonBulbs();
-		if (isStalled()) { hunt(); hunting = true; }
+		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
 		else position();
 	}
 
@@ -811,4 +922,5 @@ if (isSupport()) {
 	healSelf(0.9);
 	summonBulbs();
 	if (!hunting) position();
+	rememberTurn();
 }
