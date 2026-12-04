@@ -1649,5 +1649,300 @@
     "template": 297
    }
   ]
+ },
+ "kador_plus_degats": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb",
+   "spark",
+   "flash",
+   "devil_strike"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "kador_plus_defense": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb",
+   "fortress",
+   "helmet",
+   "cure"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "kador_plus_mixte": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb",
+   "spark",
+   "fortress",
+   "doping"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "kador_plus_bulbes": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb",
+   "puny_bulb",
+   "healer_bulb",
+   "winged_boots"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ },
+ "kador_plus_resu": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb",
+   "resurrection",
+   "fortress",
+   "spark"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
  }
 }
