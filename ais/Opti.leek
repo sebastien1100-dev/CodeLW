@@ -636,6 +636,8 @@ function bulbAI() {
 				var cells = getCellsToUseChip(c, e);
 				var best = null, bd = 1000;
 				if (cells != null) for (var cell in cells) {
+					if (busy(0.5)) break;
+					if (getCellDistance(getCell(), cell) > getMP()) continue;  // filtre bon marché avant le chemin
 					var l = getPathLength(getCell(), cell);
 					if (l != null && l <= getMP() && l < bd) { bd = l; best = cell; }
 				}
