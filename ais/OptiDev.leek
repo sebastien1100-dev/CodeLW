@@ -23,7 +23,7 @@ global SUMMON_WEIGHT = 0.5;     // priorité plus faible sur les bulbes
 global KILL_BONUS = 400;        // bonus pour un kill ce tour
 global LASER_ENEMY_W = 1;       // laser : valeur des dégâts sur un autre ennemi de la ligne
 global LASER_ALLY_W = 1.5;      // laser : coût des dégâts sur un allié ou un de nos bulbes
-global USE_LASER_LINE = true;
+global USE_LASER_LINE = false;  // testé neutre sur le banc (03/12)
 global USE_STANCE = true;
 global STANCE_WINDOW = 5;       // tours observés pour juger la posture d'un ennemi
 
@@ -155,6 +155,10 @@ function nearestFoe() {
 function isAggressive() { return getTurn() > AGGRO_TURN || enemiesTurtle(); }
 
 
+// budget d'opérations : vrai quand on a déjà consommé cette fraction du maximum du tour
+// (les bulbes n'ont qu'un cœur, et un combat d'équipe peut compter plus de 30 entités)
+function busy(f) { return getOperations() > getMaxOperations() * f; }
+
 function toolCost(tool) { return TOOL_INFO[tool][0]; }
 function isW(tool) { return TOOL_INFO[tool][6]; }
 
@@ -193,6 +197,7 @@ function reachable(mp) {
 	var x0 = getCellX(from), y0 = getCellY(from);
 	for (var dx = -mp; dx <= mp; dx++) {
 		var r = mp - abs(dx);
+		if (busy(0.5)) break;
 		for (var dy = -r; dy <= r; dy++) {
 			if (dx == 0 && dy == 0) continue;
 			var c = getCellFromXY(x0 + dx, y0 + dy);
@@ -296,16 +301,36 @@ function bestCombo(tools, e, tp, bonus) {
 // (le poireau ennemi le plus facile à abattre : vie effective = vie protégée par ses boucliers)
 global FOCUS = null;
 global FOCUS_TURN = -1;
+// chef d'équipe : le premier poireau qui joue dans le tour choisit la cible et l'annonce (sendAll) ;
+// les alliés qui jouent après lui (et nos bulbes) reprennent cette cible au lieu de recalculer.
+// La cible est gardée d'un tour à l'autre tant qu'elle n'est pas nettement plus dure à abattre qu'une autre.
+global USE_LEADER = true;
+global FOCUS_STICKY = 1.5;
+function effLife(e) { return getLife(e) / max(0.1, 1 - getRelativeShield(e) / 100) + getAbsoluteShield(e) * 3; }
+function focusCandidate(e) { return e != null && isAlive(e) && !isSummon(e) && !isStatic(e) && !isInvincible(e) && inArray(foes(), e); }
 function focusTarget() {
 	if (FOCUS_TURN == getTurn() && FOCUS != null && isAlive(FOCUS)) return FOCUS;
+	var prev = FOCUS;
 	FOCUS = null;
-	var best = 1000000000;
+	if (USE_LEADER) {
+		var msgs = getMessages(getEntity());
+		if (msgs != null) for (var m in msgs) {
+			if (getMessageType(m) != MESSAGE_ATTACK) continue;
+			var t = getMessageParams(m);
+			if (focusCandidate(t)) FOCUS = t;  // le plus récent l'emporte
+		}
+		if (FOCUS != null) { FOCUS_TURN = getTurn(); return FOCUS; }
+	}
+	var best = 1000000000, bestE = null;
 	for (var e in foes()) {
 		if (isSummon(e) || isStatic(e)) continue;
-		var eff = getLife(e) / max(0.1, 1 - getRelativeShield(e) / 100) + getAbsoluteShield(e) * 3;
-		if (eff < best) { best = eff; FOCUS = e; }
+		var eff = effLife(e);
+		if (eff < best) { best = eff; bestE = e; }
 	}
+	FOCUS = bestE;
+	if (USE_LEADER && focusCandidate(prev) && bestE != null && effLife(prev) <= best * FOCUS_STICKY) FOCUS = prev;
 	FOCUS_TURN = getTurn();
+	if (USE_LEADER && FOCUS != null && !isSummon(getEntity()) && count(getAliveAllies()) > 1) sendAll(MESSAGE_ATTACK, FOCUS);
 	return FOCUS;
 }
 
@@ -330,7 +355,14 @@ function planAttack(tp) {
 	var aggressive = isAggressive();
 	var reach = reachable(getMP());
 	var best = null;
-	for (var e in foes()) {
+	// poireaux d'abord, cible commune en tête, bulbes ensuite : si le budget manque, on a vu l'essentiel
+	var order = [];
+	var ft = count(getAliveAllies()) > 1 ? focusTarget() : null;
+	if (ft != null) push(order, ft);
+	for (var e in foes()) if (e != ft && !isSummon(e)) push(order, e);
+	for (var e in foes()) if (e != ft && isSummon(e)) push(order, e);
+	for (var e in order) {
+		if (busy(0.8)) break;
 		var usable = [];
 		var sets = [];
 		for (var tool in DMG_TOOLS) {
@@ -345,6 +377,7 @@ function planAttack(tp) {
 		if (count(usable) == 0) continue;
 		var memo = [:];
 		for (var cell : var dist in reach) {
+			if (busy(0.88)) break;
 			var mask = "";
 			var tools = [];
 			for (var i = 0; i < count(usable); i++) {
@@ -363,7 +396,7 @@ function planAttack(tp) {
 			if (r == null) { r = bestCombo(tools, e, tp, extra); memo[mask] = r; }
 			if (r[0] <= 0) continue;
 			var sc = targetScore(e, r[0]) - dist * 15;
-			if (!aggressive) {
+			if (!aggressive && !busy(0.5)) {
 				// attaquer depuis une case menacée coûte cher, surtout sans PM pour repartir
 				var dg = danger(cell);
 				if (dg > 0) sc -= dg * DANGER_W * (getMP() - dist <= 1 ? 1 : 0.5);
@@ -491,7 +524,19 @@ function enemyProfile(e) {
 }
 
 // dégâts que les ennemis peuvent m'infliger sur `cell` à leur prochain tour (estimation prudente)
+// mis en cache pour le tour : planAttack et position() évaluent souvent les mêmes cases
+global DANGER_CACHE = [:];
+global DANGER_KEY = "";
 function danger(cell) {
+	var key = getTurn() + ":" + getEntity() + ":" + getRelativeShield() + ":" + getAbsoluteShield();
+	if (key != DANGER_KEY) { DANGER_CACHE = [:]; DANGER_KEY = key; }
+	var cached = DANGER_CACHE[cell];
+	if (cached != null) return cached;
+	var v = dangerRaw(cell);
+	DANGER_CACHE[cell] = v;
+	return v;
+}
+function dangerRaw(cell) {
 	var total = 0;
 	var shield = 1 - getRelativeShield() / 100;
 	for (var e in threats()) {
@@ -531,6 +576,7 @@ function position() {
 	var bestCell = getCell();
 	var bestScore = -1000000;
 	for (var cell : var dist in reach) {
+		if (busy(0.85)) break;
 		var seen = 0;
 		var minD = 1000;
 		for (var e in threats()) {
@@ -601,8 +647,18 @@ function bulbAI() {
 			useChip(c, leek);
 		}
 	}
-	// attaque : l'ennemi le plus proche
+	// attaque : la cible de l'équipe si on peut l'atteindre ce tour, sinon l'ennemi le plus proche
 	var e = nearestFoe();
+	if (USE_LEADER && count(getAliveAllies()) > 1) {
+		var ft = focusTarget();
+		if (ft != null && isAlive(ft)) {
+			for (var c in attacks) {
+				if (getCooldown(c) > 0 || getChipCost(c) > getTP()) continue;
+				var d = getCellDistance(getCell(), getCell(ft));
+				if (d <= getChipMaxRange(c) + getMP()) { e = ft; break; }
+			}
+		}
+	}
 	if (e != null) {
 		for (var c in attacks) {
 			if (getCooldown(c) > 0 || getChipCost(c) > getTP()) continue;
@@ -618,7 +674,9 @@ function bulbAI() {
 			while (getCooldown(c) == 0 && useChip(c, e) > 0) {}
 		}
 	}
-	position();
+	// placement complet seulement s'il reste du budget ; sinon simple repli loin de l'ennemi le plus proche
+	if (!busy(0.3)) position();
+	else if (e != null && isAlive(e) && getMP() > 0) moveAwayFrom(e);
 }
 
 // invoque les bulbes prêts (les plus chers d'abord), sur une case libre loin des ennemis
@@ -712,6 +770,7 @@ function supportCell(allies, dangerWeight) {
 	var front = allies[0];
 	var best = getCell(), bestSc = -1000000;
 	for (var cell : var dist in reach) {
+		if (busy(0.8)) break;
 		var near = 0;
 		for (var a in allies) {
 			var ac = getCell(a);
@@ -836,6 +895,7 @@ function hunt() {
 		var cells = cellsFor(tool, target);
 		if (cells == null) continue;
 		for (var c : var v in cells) {
+			if (busy(0.8)) break;
 			var l = getPathLength(getCell(), c);
 			if (l != null && l < bestLen) { bestLen = l; best = c; }
 		}
