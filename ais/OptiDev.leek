@@ -9,6 +9,8 @@ global ME = getEntity();
 global AGGRO_TURN = 20;  // après ce tour on arrête de jouer la prudence
 global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
+global LOW_LIFE_CAUTION = true;  // blessé : plus prudent (en 4 contre 4, le premier mort décide souvent du combat)
+global GUARD_ALLIES = true;      // boucliers sur l'allié blessé et menacé quand je ne suis pas moi-même menacé
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
 global CHEST_KILL_BONUS = 3000;  // chasse aux coffres : bonus pour achever un coffre (x valeur)
@@ -301,36 +303,16 @@ function bestCombo(tools, e, tp, bonus) {
 // (le poireau ennemi le plus facile à abattre : vie effective = vie protégée par ses boucliers)
 global FOCUS = null;
 global FOCUS_TURN = -1;
-// chef d'équipe : le premier poireau qui joue dans le tour choisit la cible et l'annonce (sendAll) ;
-// les alliés qui jouent après lui (et nos bulbes) reprennent cette cible au lieu de recalculer.
-// La cible est gardée d'un tour à l'autre tant qu'elle n'est pas nettement plus dure à abattre qu'une autre.
-global USE_LEADER = true;
-global FOCUS_STICKY = 1.5;
-function effLife(e) { return getLife(e) / max(0.1, 1 - getRelativeShield(e) / 100) + getAbsoluteShield(e) * 3; }
-function focusCandidate(e) { return e != null && isAlive(e) && !isSummon(e) && !isStatic(e) && !isInvincible(e) && inArray(foes(), e); }
 function focusTarget() {
 	if (FOCUS_TURN == getTurn() && FOCUS != null && isAlive(FOCUS)) return FOCUS;
-	var prev = FOCUS;
 	FOCUS = null;
-	if (USE_LEADER) {
-		var msgs = getMessages(getEntity());
-		if (msgs != null) for (var m in msgs) {
-			if (getMessageType(m) != MESSAGE_ATTACK) continue;
-			var t = getMessageParams(m);
-			if (focusCandidate(t)) FOCUS = t;  // le plus récent l'emporte
-		}
-		if (FOCUS != null) { FOCUS_TURN = getTurn(); return FOCUS; }
-	}
-	var best = 1000000000, bestE = null;
+	var best = 1000000000;
 	for (var e in foes()) {
 		if (isSummon(e) || isStatic(e)) continue;
-		var eff = effLife(e);
-		if (eff < best) { best = eff; bestE = e; }
+		var eff = getLife(e) / max(0.1, 1 - getRelativeShield(e) / 100) + getAbsoluteShield(e) * 3;
+		if (eff < best) { best = eff; FOCUS = e; }
 	}
-	FOCUS = bestE;
-	if (USE_LEADER && focusCandidate(prev) && bestE != null && effLife(prev) <= best * FOCUS_STICKY) FOCUS = prev;
 	FOCUS_TURN = getTurn();
-	if (USE_LEADER && FOCUS != null && !isSummon(getEntity()) && count(getAliveAllies()) > 1) sendAll(MESSAGE_ATTACK, FOCUS);
 	return FOCUS;
 }
 
@@ -399,7 +381,9 @@ function planAttack(tp) {
 			if (!aggressive && !busy(0.5)) {
 				// attaquer depuis une case menacée coûte cher, surtout sans PM pour repartir
 				var dg = danger(cell);
-				if (dg > 0) sc -= dg * DANGER_W * (getMP() - dist <= 1 ? 1 : 0.5);
+				var w = DANGER_W;
+				if (LOW_LIFE_CAUTION && count(getAliveAllies()) > 1) w *= 1 + 2 * (1 - lifeRatio(ME));
+				if (dg > 0) sc -= dg * w * (getMP() - dist <= 1 ? 1 : 0.5);
 			}
 			if (best == null || sc > best[0]) best = [sc, cell, e, r[1]];
 		}
@@ -464,6 +448,18 @@ function healAllies() {
 		if (a == ME || isSummon(a) || lifeRatio(a) > 0.6) continue;
 		for (var c in HEAL_CHIPS) if (chipReady(c) && canUseChip(c, a)) useChip(c, a);
 	}
+}
+
+// protège le poireau allié le plus blessé (celui que l'ennemi va achever) avec mes boucliers lançables sur autrui
+function guardAllies() {
+	if (!GUARD_ALLIES) return;
+	var best = null;
+	for (var a in getAliveAllies()) {
+		if (a == ME || isSummon(a) || lifeRatio(a) > 0.7) continue;
+		if (best == null || lifeRatio(a) < lifeRatio(best)) best = a;
+	}
+	if (best == null) return;
+	for (var c in SHIELD_CHIPS) if (chipReady(c) && canUseChip(c, best)) useChip(c, best);
 }
 
 function cleanseIfPoisoned() {
@@ -647,18 +643,8 @@ function bulbAI() {
 			useChip(c, leek);
 		}
 	}
-	// attaque : la cible de l'équipe si on peut l'atteindre ce tour, sinon l'ennemi le plus proche
+	// attaque : l'ennemi le plus proche
 	var e = nearestFoe();
-	if (USE_LEADER && count(getAliveAllies()) > 1) {
-		var ft = focusTarget();
-		if (ft != null && isAlive(ft)) {
-			for (var c in attacks) {
-				if (getCooldown(c) > 0 || getChipCost(c) > getTP()) continue;
-				var d = getCellDistance(getCell(), getCell(ft));
-				if (d <= getChipMaxRange(c) + getMP()) { e = ft; break; }
-			}
-		}
-	}
 	if (e != null) {
 		for (var c in attacks) {
 			if (getCooldown(c) > 0 || getChipCost(c) > getTP()) continue;
@@ -666,6 +652,8 @@ function bulbAI() {
 				var cells = getCellsToUseChip(c, e);
 				var best = null, bd = 1000;
 				if (cells != null) for (var cell in cells) {
+					if (busy(0.5)) break;
+					if (getCellDistance(getCell(), cell) > getMP()) continue;  // filtre bon marché avant le chemin
 					var l = getPathLength(getCell(), cell);
 					if (l != null && l <= getMP() && l < bd) { bd = l; best = cell; }
 				}
@@ -956,6 +944,7 @@ if (isSupport()) {
 	// PT restants
 	healSelf(0.6);
 	healAllies();
+	if (!enemyThreatens()) guardAllies();
 	if (enemyThreatens()) {
 		useBuffs(SHIELD_CHIPS);
 		useBuffs(RETURN_CHIPS);
