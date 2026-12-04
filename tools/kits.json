@@ -2136,5 +2136,225 @@
     "template": 297
    }
   ]
+ },
+ "kador_sans_poire": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   }
+  ]
+ },
+ "kador_spring_au_lieu_poire": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 297
+   }
+  ]
+ },
+ "kador_apple_au_lieu_poire": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 321
+   }
+  ]
+ },
+ "kador_orange_au_lieu_poire": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 373
+   }
+  ]
  }
 }
