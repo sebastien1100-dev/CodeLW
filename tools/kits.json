@@ -1545,5 +1545,61 @@
    }
   ]
  },
- "_doc_kassbi": "Kits proposés par le modèle best_loadout de Kassbi (échanges 1 pour 1 depuis l'équipement du 02/12)"
+ "_doc_kassbi": "Kits proposés par le modèle best_loadout de Kassbi (échanges 1 pour 1 depuis l'équipement du 02/12)",
+ "kador_antidote": {
+  "weapons": [
+   "destroyer",
+   "grenade_launcher",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "motivation",
+   "spark",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "doping",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 407
+   },
+   {
+    "index": 1,
+    "template": 291
+   },
+   {
+    "index": 2,
+    "template": 290
+   },
+   {
+    "index": 3,
+    "template": 381
+   },
+   {
+    "index": 4,
+    "template": 317
+   },
+   {
+    "index": 5,
+    "template": 376
+   }
+  ]
+ }
 }
