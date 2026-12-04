@@ -8,7 +8,9 @@
 
 Les combats de boss consomment les combats du jour (même compteur que les combats solo/éleveur).
 
-Les adversaires sont tirés au hasard parmi ceux proposés par le site (comme un clic dans le potager).
+L'adversaire est choisi parmi ceux proposés par le site grâce à la mémoire des combats (tools/memory.py) :
+celui contre qui notre bilan passé est le meilleur ; les inconnus valent notre taux de victoire habituel.
+`--random` revient au tirage au hasard.
 Le lancement par lots du site demande LW+ : on lance donc les combats un par un.
 """
 import argparse
@@ -19,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import lw  # noqa: E402
+import memory  # noqa: E402
 
 LOG = os.path.join(lw.CACHE, "fights_log.json")
 
@@ -36,21 +39,32 @@ def save_log(log):
         json.dump(log, f)
 
 
-def launch(solo, farmer):
+def pick(ops, key_of, kind, tried, rnd):
+    ops = [o for o in ops if o["id"] not in tried] or ops
+    return random.choice(ops) if rnd else memory.choose(ops, key_of, kind)
+
+
+def launch(solo, farmer, rnd=False):
     log = load_log()
     remaining = lw.get("garden/get")["garden"]["fights"]
     print("combats disponibles :", remaining)
     todo = [("solo", n, lid) for _ in range(solo) for n, lid in lw.LEEKS.items()] + [("farmer", "éleveur", None)] * farmer
     for mode, name, lid in todo[:remaining]:
+        tried = set()
         for _attempt in range(3):  # l'adversaire peut avoir quitté le potager entre-temps
             if mode == "solo":
                 ops = lw.get(f"garden/get-leek-opponents/{lid}").get("opponents", [])
-                o = random.choice(ops)
+                if not ops:
+                    break
+                o = pick(ops, lambda o, lid=lid: ("solo", lid, o["id"]), "solo", tried, rnd)
                 r = lw.api("POST", "garden/start-solo-fight", leek_id=lid, target_id=o["id"])
             else:
                 ops = lw.get("garden/get-farmer-opponents").get("opponents", [])
-                o = random.choice(ops)
+                if not ops:
+                    break
+                o = pick(ops, lambda o: ("farmer", o["id"]), "farmer", tried, rnd)
                 r = lw.api("POST", "garden/start-farmer-fight", target_id=o["id"])
+            tried.add(o["id"])
             if isinstance(r, dict) and "fight" in r:
                 log.append({"fight": r["fight"], "mode": mode, "name": name, "opp": o["name"], "opp_talent": o.get("talent")})
                 break
@@ -69,7 +83,7 @@ def team():
                 ops = lw.get(f"garden/get-composition-opponents/{comp['id']}").get("opponents", [])
                 if not ops:
                     break
-                o = random.choice(ops)
+                o = memory.choose(ops, lambda o: ("compo", o["id"]), "compo")
                 r = lw.api("POST", "garden/start-team-fight", composition_id=comp["id"], target_id=o["id"])
                 if isinstance(r, dict) and "fight" in r:
                     log.append({"fight": r["fight"], "mode": "team", "name": "équipe " + comp["name"],
@@ -140,13 +154,14 @@ def main():
     s = sub.add_parser("launch")
     s.add_argument("--solo", type=int, default=0, help="combats solo par poireau")
     s.add_argument("--farmer", type=int, default=0, help="combats d'éleveur (4 contre 4)")
+    s.add_argument("--random", action="store_true", help="adversaires au hasard (sans la mémoire)")
     sub.add_parser("report")
     sub.add_parser("team")
     s = sub.add_parser("boss")
     s.add_argument("--boss", type=int, default=3, help="1 nasu_samurai (niv 100), 2 fennel_king (200), 3 evil_pumpkin (300), 1023 fennel_pumpkin (300)")
     args = p.parse_args()
     if args.cmd == "launch":
-        launch(args.solo, args.farmer)
+        launch(args.solo, args.farmer, args.random)
     elif args.cmd == "team":
         team()
     elif args.cmd == "boss":

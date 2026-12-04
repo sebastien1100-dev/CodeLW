@@ -8,7 +8,8 @@ clé API Leek Wars (aucun secret dans le dépôt).
 | `lw.py` | Accès API (limite 5 req/s, DELETE en JSON), noms des armes/puces, scénarios de test |
 | `capital.py` | Barème du capital, conversion achats ↔ stats |
 | `bench.py` | Bancs de test gratuits (scénarios) : duel, A/B, clones de répartition, 4 contre 4 |
-| `fights.py` | Lancement des **vrais** combats du jour et bilan (consomme les combats) |
+| `fights.py` | Lancement des **vrais** combats du jour et bilan (consomme les combats) ; choix des adversaires par la mémoire |
+| `memory.py` | Mémoire des combats (`memory.json`) : bilan par adversaire, bêtes noires, banc des bêtes noires |
 | `tournament.py` | Tournois d'IA : manches de la semaine, rejouer une manche avec ses poireaux imposés |
 | `resources.py` | Composants utiles (PT, PM, cœurs, RAM) : fabricables ou ressources manquantes (lecture seule) |
 | `kits.json` | Équipements à tester (`--kit`) |
