@@ -145,9 +145,23 @@ def nemeses(out, min_losses=2):
             e = opponents.inline(k[2])
             if e:
                 solo.append({"fight": k[2], "vs": names[k[1]], "opp": e})
+    teams = []
+    cache = {}
+    for k, v in sorted(rec.items(), key=lambda kv: -kv[1][1]):
+        if k[0] != "farmer" or v[1] < min_losses + 1:
+            continue
+        last = max((f for f in mem["fights"].values() if f["t"] == "eleveur" and f.get("of") == k[1]), key=lambda f: f["d"])
+        entries = []
+        for i in last["opp"]:
+            if i not in cache:
+                cache[i] = opponents.inline(i)
+            if cache[i]:
+                entries.append(cache[i])
+        if len(entries) == len(last["opp"]):
+            teams.append({"fight": k[1], "opp": entries})
     with open(out, "w") as f:
-        json.dump({"collected": time.strftime("%Y-%m-%d %H:%M"), "solo": solo, "teams": []}, f, indent=1, ensure_ascii=False)
-    print(f"{len(solo)} bêtes noires -> {out}")
+        json.dump({"collected": time.strftime("%Y-%m-%d %H:%M"), "solo": solo, "teams": teams}, f, indent=1, ensure_ascii=False)
+    print(f"{len(solo)} bêtes noires solo et {len(teams)} éleveurs (≥{min_losses + 1} défaites) -> {out}")
 
 
 def main():
