@@ -1944,5 +1944,197 @@
     "template": 376
    }
   ]
+ },
+ "jessy_poire_sans_spring": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 376
+   }
+  ]
+ },
+ "jessy_poire_sans_propulsor": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 376
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "Enzo_poire_sans_spring": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 376
+   }
+  ]
+ },
+ "Enzo_poire_sans_propulsor": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 376
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
  }
 }
