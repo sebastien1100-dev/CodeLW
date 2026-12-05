@@ -9,12 +9,6 @@ global ME = getEntity();
 global AGGRO_TURN = 20;  // après ce tour on arrête de jouer la prudence
 global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
-global USE_COHESION = true;  // rester groupés : ne pas être le poireau isolé en pointe
-global COHESION_DIST = 4;    // distance tolérée au poireau allié le plus proche
-global COHESION_W = 40;      // coût par case au-delà
-global FRONT_W = 60;         // coût par case d'avance sur l'allié le plus avancé
-global USE_HEALER_FOCUS = true;  // cible commune : priorité aux soigneurs ennemis
-global HEALER_W = 1 / 400;   // vie effective divisée par (1 + sagesse × HEALER_W) pour un soigneur
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
 global SAFE_RATIO = 0.05;
 global CHEST_KILL_BONUS = 3000;  // chasse aux coffres : bonus pour achever un coffre (x valeur)
@@ -307,16 +301,6 @@ function bestCombo(tools, e, tp, bonus) {
 // (le poireau ennemi le plus facile à abattre : vie effective = vie protégée par ses boucliers)
 global FOCUS = null;
 global FOCUS_TURN = -1;
-// soigneur : possède une puce de soin (ou une arme qui soigne)
-global HEALER = [:];
-function isHealer(e) {
-	if (HEALER[e] != null) return HEALER[e];
-	var h = false;
-	for (var c in getChips(e)) for (var ef in getChipEffects(c)) if (ef[0] == EFFECT_HEAL) h = true;
-	for (var w in getWeapons(e)) for (var ef in getWeaponEffects(w)) if (ef[0] == EFFECT_HEAL) h = true;
-	HEALER[e] = h;
-	return h;
-}
 function focusTarget() {
 	if (FOCUS_TURN == getTurn() && FOCUS != null && isAlive(FOCUS)) return FOCUS;
 	FOCUS = null;
@@ -324,7 +308,6 @@ function focusTarget() {
 	for (var e in foes()) {
 		if (isSummon(e) || isStatic(e)) continue;
 		var eff = getLife(e) / max(0.1, 1 - getRelativeShield(e) / 100) + getAbsoluteShield(e) * 3;
-		if (USE_HEALER_FOCUS && isHealer(e)) eff /= 1 + max(0, getWisdom(e)) * HEALER_W;
 		if (eff < best) { best = eff; FOCUS = e; }
 	}
 	FOCUS_TURN = getTurn();
@@ -397,7 +380,6 @@ function planAttack(tp) {
 				// attaquer depuis une case menacée coûte cher, surtout sans PM pour repartir
 				var dg = danger(cell);
 				if (dg > 0) sc -= dg * DANGER_W * (getMP() - dist <= 1 ? 1 : 0.5);
-				sc -= cohesionCost(cell) * 0.5;
 			}
 			if (best == null || sc > best[0]) best = [sc, cell, e, r[1]];
 		}
@@ -567,24 +549,6 @@ function dangerRaw(cell) {
 
 
 // se placer : hors menace si possible (au plus près), sinon caché, sinon loin
-// pénalité de groupe pour une case : loin de tous nos poireaux, ou nettement plus près de l'ennemi qu'eux
-function cohesionCost(cell) {
-	if (!USE_COHESION) return 0;
-	var allies = [];
-	for (var a in getAliveAllies()) if (a != ME && !isSummon(a)) push(allies, a);
-	if (count(allies) == 0) return 0;
-	var near = 1000, allyFront = 1000;
-	var myFront = 1000;
-	for (var e in threats()) if (!isSummon(e)) myFront = min(myFront, getCellDistance(cell, getCell(e)));
-	for (var a in allies) {
-		near = min(near, getCellDistance(cell, getCell(a)));
-		for (var e in threats()) if (!isSummon(e)) allyFront = min(allyFront, getCellDistance(getCell(a), getCell(e)));
-	}
-	var c = max(0, near - COHESION_DIST) * COHESION_W;
-	if (myFront < 1000 && allyFront < 1000) c += max(0, allyFront - myFront - 1) * FRONT_W;
-	return c;
-}
-
 function position() {
 	if (getMP() <= 0) return;
 	var aggressive = isAggressive();
@@ -604,7 +568,6 @@ function position() {
 		var sc;
 		if (dg <= getLife() * SAFE_RATIO) sc = 100000 - seen * 30 - minD;  // sûr : on reste au contact
 		else sc = -dg - seen * 50 + minD * 3;                               // exposé : le moins de dégâts possible
-		if (!aggressive) sc -= cohesionCost(cell);
 		if (sc > bestScore) { bestScore = sc; bestCell = cell; }
 	}
 	if (bestCell != getCell()) moveTowardCell(bestCell);
@@ -957,9 +920,21 @@ if (isSupport()) {
 	} else {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
-		summonBulbs();
-		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
-		else position();
+		if (isStalled() || enemiesTurtle()) {
+			// chasse : on garde les PT pour frapper si la poursuite nous met à portée (les bulbes après)
+			hunt(); hunting = true;
+			plan = planAttack(getTP());
+			if (plan != null && plan[1] != getCell() && getMP() == 0) plan = null;
+			if (plan != null) {
+				useBuffs(TP_BUFF_CHIPS);
+				for (var c in STR_BUFF_CHIPS) if (chipReady(c) && getTP() - getChipCost(c) >= 6) useChip(c, ME);
+				for (var pass = 0; pass < 3 && plan != null && getTP() > 0; pass++) {
+					execute(plan);
+					plan = planAttack(getTP());
+					if (plan != null && plan[1] != getCell() && getMP() == 0) plan = null;
+				}
+			}
+		} else { summonBulbs(); position(); }
 	}
 
 	// PT restants
