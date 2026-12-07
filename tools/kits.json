@@ -2548,5 +2548,101 @@
     "template": 381
    }
   ]
+ },
+ "sebo_actuel": {
+  "weapons": [
+   "laser",
+   "axe",
+   "katana",
+   "m_laser"
+  ],
+  "chips": [
+   "helmet",
+   "motivation",
+   "cure",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 297
+   }
+  ]
+ },
+ "sebo_mb2_sans_spring": {
+  "weapons": [
+   "laser",
+   "axe",
+   "katana",
+   "m_laser"
+  ],
+  "chips": [
+   "helmet",
+   "motivation",
+   "cure",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
  }
 }
