@@ -24,7 +24,7 @@ global KILL_BONUS = 400;        // bonus pour un kill ce tour
 global LASER_ENEMY_W = 1;       // laser : valeur des dégâts sur un autre ennemi de la ligne
 global LASER_ALLY_W = 1.5;      // laser : coût des dégâts sur un allié ou un de nos bulbes
 global USE_LASER_LINE = false;  // testé neutre sur le banc (03/12)
-global USE_STANCE = true;
+global USE_STANCE = false;
 global STANCE_WINDOW = 5;       // tours observés pour juger la posture d'un ennemi
 
 // ---------- classification des outils (une seule fois) ----------
@@ -920,21 +920,9 @@ if (isSupport()) {
 	} else {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
-		if (isStalled() || enemiesTurtle()) {
-			// chasse : on garde les PT pour frapper si la poursuite nous met à portée (les bulbes après)
-			hunt(); hunting = true;
-			plan = planAttack(getTP());
-			if (plan != null && plan[1] != getCell() && getMP() == 0) plan = null;
-			if (plan != null) {
-				useBuffs(TP_BUFF_CHIPS);
-				for (var c in STR_BUFF_CHIPS) if (chipReady(c) && getTP() - getChipCost(c) >= 6) useChip(c, ME);
-				for (var pass = 0; pass < 3 && plan != null && getTP() > 0; pass++) {
-					execute(plan);
-					plan = planAttack(getTP());
-					if (plan != null && plan[1] != getCell() && getMP() == 0) plan = null;
-				}
-			}
-		} else { summonBulbs(); position(); }
+		summonBulbs();
+		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
+		else position();
 	}
 
 	// PT restants
