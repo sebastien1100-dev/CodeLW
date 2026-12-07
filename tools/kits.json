@@ -2401,7 +2401,7 @@
    },
    {
     "index": 3,
-    "template": 297
+    "template": 381
    }
   ]
  },
@@ -2624,6 +2624,342 @@
    "lightning",
    "fortress",
    "burning",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_dark_katana": {
+  "weapons": [
+   "rhino",
+   "dark_katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_enh_lightninger": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "enhanced_lightninger"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_gazor": {
+  "weapons": [
+   "unbridled_gazor",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_glowing_saber": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "glowing_saber",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_desintegration": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "desintegration",
+   "elevation",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_arsenic": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "arsenic",
+   "metallic_bulb"
+  ],
+  "components": [
+   {
+    "index": 0,
+    "template": 406
+   },
+   {
+    "index": 1,
+    "template": 407
+   },
+   {
+    "index": 2,
+    "template": 317
+   },
+   {
+    "index": 3,
+    "template": 381
+   }
+  ]
+ },
+ "jessy_plasma": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "plasma",
    "metallic_bulb"
   ],
   "components": [

@@ -131,5 +131,26 @@
   "agility": 220,
   "tp": 10,
   "mp": 2
+ },
+ "m301_tp": {
+  "strength": 353,
+  "wisdom": 423,
+  "agility": 220,
+  "tp": 10,
+  "mp": 2
+ },
+ "m301_vie": {
+  "strength": 353,
+  "wisdom": 423,
+  "agility": 220,
+  "tp": 9,
+  "mp": 2
+ },
+ "m301_force": {
+  "strength": 423,
+  "wisdom": 423,
+  "agility": 220,
+  "tp": 9,
+  "mp": 2
  }
 }
