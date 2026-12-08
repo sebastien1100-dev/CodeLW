@@ -62,6 +62,13 @@ SCREEPS_TOKEN=ton_jeton node screeps/outils/envoyer.js default
 
 ⚠️ L'envoi remplace tous les modules de la branche visée. Ne mets jamais le jeton dans le dépôt.
 
+Depuis une session Claude Code cloud, le jeton est enregistré dans l'environnement et le proxy
+l'ajoute lui-même (en-tête `X-Token`). On passe donc une valeur bidon et on fait passer Node par le proxy :
+
+```bash
+SCREEPS_TOKEN=proxy-injected NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node screeps/outils/envoyer.js default
+```
+
 ## Premiers pas en jeu
 
 1. Pose ton spawn et nomme-le comme tu veux (le code gère tous les spawns).
