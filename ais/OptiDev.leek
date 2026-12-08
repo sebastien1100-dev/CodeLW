@@ -182,7 +182,8 @@ function hitValue(tool, e) {
 		if (d > 0) v += d;
 	}
 	if (i[4] > 0) {
-		var p = (i[3] + i[4]) / 2 * (1 + getMagic() / 100);  // le poison ignore les boucliers
+		var p = (i[3] + i[4]) / 2 * (1 + getMagic() / 100);
+		p = p * (1 - getRelativeShield(e) / 100) - getAbsoluteShield(e);
 		if (p > 0) v += p * i[5] * POISON_WEIGHT;
 	}
 	return v;
