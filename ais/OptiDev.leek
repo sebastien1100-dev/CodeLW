@@ -182,8 +182,7 @@ function hitValue(tool, e) {
 		if (d > 0) v += d;
 	}
 	if (i[4] > 0) {
-		var p = (i[3] + i[4]) / 2 * (1 + getMagic() / 100);
-		p = p * (1 - getRelativeShield(e) / 100) - getAbsoluteShield(e);
+		var p = (i[3] + i[4]) / 2 * (1 + getMagic() / 100);  // le poison ignore les boucliers
 		if (p > 0) v += p * i[5] * POISON_WEIGHT;
 	}
 	return v;
@@ -389,7 +388,6 @@ function planAttack(tp) {
 }
 
 function execute(plan) {
-	LAST_ATTACK = getTurn();
 	var cell = plan[1];
 	var e = plan[2];
 	if (cell != getCell()) moveTowardCell(cell);
@@ -452,6 +450,17 @@ function cleanseIfPoisoned() {
 	for (var ef in getEffects(ME)) if (ef[0] == EFFECT_POISON) poison += ef[1] * ef[3];
 	if (poison < getLife() * 0.25) return;
 	for (var c in CLEANSE_CHIPS) if (chipReady(c)) { useChip(c, ME); return; }
+}
+
+// ennemi très protégé à portée : lui retirer ses boucliers (libération) avant de frapper
+function stripShields(e) {
+	if (e == null || (getAbsoluteShield(e) < 60 && getRelativeShield(e) < 20)) return false;
+	for (var c in CLEANSE_CHIPS) {
+		var debuff = false;
+		for (var ef in getChipEffects(c)) if (ef[0] == EFFECT_DEBUFF) debuff = true;
+		if (debuff && chipReady(c) && getTP() - getChipCost(c) >= 6 && canUseChip(c, e)) { useChip(c, e); return true; }
+	}
+	return false;
 }
 
 function enemyThreatens() {
@@ -850,18 +859,6 @@ function enemiesTurtle() {
 	return n > 0;
 }
 
-// empoisonné par un ennemi hors de portée depuis plusieurs tours : se soigner ne suffit pas, il faut aller le chercher
-global LAST_ATTACK = 0;
-global KITE_TURNS = 2;
-function poisonKited() {
-	var leeks = 0;
-	for (var e in threats()) if (!isSummon(e)) leeks++;
-	if (leeks != 1) return false;
-	var poisoned = false;
-	for (var ef in getEffects(ME)) if (ef[0] == EFFECT_POISON) poisoned = true;
-	return poisoned && getTurn() - LAST_ATTACK >= KITE_TURNS;
-}
-
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
@@ -924,6 +921,7 @@ if (isSupport()) {
 		for (var c in STR_BUFF_CHIPS) {
 			if (chipReady(c) && getTP() - getChipCost(c) >= 6) useChip(c, ME);
 		}
+		if (plan != null && stripShields(plan[2])) plan = planAttack(getTP());
 		// jusqu'à 3 passes (si la cible meurt on retarget)
 		for (var pass = 0; pass < 3 && plan != null && getTP() > 0; pass++) {
 			execute(plan);
@@ -934,7 +932,7 @@ if (isSupport()) {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
 		summonBulbs();
-		if (isStalled() || enemiesTurtle() || poisonKited()) { hunt(); hunting = true; }
+		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
 		else position();
 	}
 
