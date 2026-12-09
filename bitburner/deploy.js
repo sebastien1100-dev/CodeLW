@@ -42,7 +42,8 @@ export async function main(ns) {
     for (const s of rooted) {
       const money = ns.getServerMaxMoney(s);
       if (money <= 0 || ns.getServerRequiredHackingLevel(s) > Math.max(1, level / 2)) continue;
-      const score = money / ns.getServerMinSecurityLevel(s);
+      // la croissance compte : un serveur qui pousse lentement met des heures à se remplir
+      const score = money * ns.getServerGrowth(s) / ns.getServerMinSecurityLevel(s);
       if (score > best) { best = score; target = s; }
     }
   }
