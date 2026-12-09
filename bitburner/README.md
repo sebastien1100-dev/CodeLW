@@ -7,7 +7,7 @@ Scripts NS2 (`.js`) à copier dans le jeu.
 | `hack.js` | Worker : weaken / grow / hack en boucle sur une cible | ~2,4 Go |
 | `deploy.js` | Scanne le réseau, NUKE tout ce qui est possible, choisit la cible et lance `hack.js` partout (sur home après s'être arrêté) | ~7 Go |
 | `batch.js` | Chef d'orchestre HWGW : prépare la cible puis enchaîne des batchs hack/weaken/grow/weaken synchronisés | ~8 Go |
-| `w-hack.js`, `w-grow.js`, `w-weaken.js` | Workers de `batch.js` (une action chacun) | ~1,7 Go |
+| `w-hack.js`, `w-grow.js`, `w-weaken.js`, `w-share.js` | Workers de `batch.js` (une action chacun ; share = réputation) | ~1,7 Go (share 4 Go) |
 | `buy-servers.js` | Achète des serveurs perso de N Go puis améliore les plus petits (API v3 `ns.cloud`) | ~? Go (`mem`) |
 
 ## Installation dans le jeu
@@ -40,7 +40,9 @@ Relancer `deploy.js` à chaque fois que :
 ```
 killall
 run batch.js                 # cible automatique, 16 Go gardés libres sur home
-run batch.js max-hardware    # cible forcée
+run batch.js --target max-hardware   # cible forcée
+run batch.js --share 0.25    # 25 % de la RAM prêtée aux factions (réputation)
+run batch.js --reserve 32    # garder 32 Go libres sur home
 tail batch.js                # suivre les manches (PRÉPA / BATCHS)
 ```
 

@@ -3,18 +3,21 @@
  *  "batchs" : hack -> weaken -> grow -> weaken qui atterrissent dans cet ordre,
  *  à 50 ms d'écart. Le serveur revient à l'état préparé après chaque batch,
  *  donc on peut en enchaîner des centaines sans jamais le vider.
- *  Usage : killall, puis run batch.js [cible] [réserveHomeGo=16]
+ *  Usage : killall, puis run batch.js [--target nom] [--reserve 16] [--share 0.25]
+ *    --share : part de la RAM prêtée aux factions (réputation), 0 = rien
  *  Suivi : tail batch.js
  *  @param {NS} ns */
-const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js" };
+const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js", share: "w-share.js" };
 const SPACER = 50;                 // ms entre deux atterrissages
 const HACK_SEC = 0.002, GROW_SEC = 0.004, WEAKEN_SEC = 0.05;
 const MAX_BATCHES = 1000;          // par manche, pour limiter le nombre de processus
 
 export async function main(ns) {
   ns.disableLog("ALL");
-  const forced = ns.args[0] || "";
-  const reserve = Number(ns.args[1] ?? 16);
+  const opts = ns.flags([["target", ""], ["reserve", 16], ["share", 0]]);
+  const forced = opts.target;
+  const reserve = Number(opts.reserve);
+  const shareFrac = Math.min(0.9, Math.max(0, Number(opts.share)));
   const ram = {};
   for (const [k, f] of Object.entries(WORKERS)) ram[k] = ns.getScriptRam(f, "home");
   let tag = 0;
@@ -25,11 +28,19 @@ export async function main(ns) {
   while (true) {
     const rooted = rootAll(ns);
     for (const h of rooted) {
-      if (!ns.fileExists(WORKERS.weaken, h)) ns.scp(Object.values(WORKERS), h, "home");
+      for (const f of Object.values(WORKERS)) if (!ns.fileExists(f, h)) ns.scp(f, h, "home");
     }
     const target = forced || pickTarget(ns, rooted);
     const pool = makePool(ns, [...rooted, "home"], reserve);
     const tW = ns.getWeakenTime(target);
+
+    // 0. Partage : une part de la RAM pour les factions, pendant la durée de la manche
+    if (shareFrac > 0) {
+      const all = pool.reduce((s, p) => s + p.free, 0);
+      const want = Math.floor(all * shareFrac / ram.share);
+      run(ns, pool, WORKERS.share, want, tW, null, tag++, ram.share);
+      ns.print(`PARTAGE : ${want} threads, puissance x${ns.getSharePower().toFixed(3)}`);
+    }
 
     // 1. Préparation tant que la cible n'est pas au min de sécurité / max d'argent
     if (!isPrepped(ns, target)) {
@@ -182,5 +193,6 @@ function allocate(pool, threads, r) {
 /** Lance un job de préparation sur le pool (sans exigence de tout-ou-rien). */
 function run(ns, pool, script, threads, target, delay, tag, r) {
   const a = allocate(pool, Math.min(threads, capacity(pool, r)), r) || [];
-  for (const [host, t] of a) ns.exec(script, host, t, target, Math.max(0, Math.round(delay)), tag);
+  const args = delay === null ? [target, tag] : [target, Math.max(0, Math.round(delay)), tag];
+  for (const [host, t] of a) ns.exec(script, host, t, ...args);
 }
