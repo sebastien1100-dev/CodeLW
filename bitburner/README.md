@@ -1,0 +1,41 @@
+# Bitburner — kit de démarrage
+
+Scripts NS2 (`.js`) à copier dans le jeu.
+
+| Script | Rôle | RAM approx. |
+|---|---|---|
+| `hack.js` | Worker : weaken / grow / hack en boucle sur une cible | ~2,4 Go |
+| `deploy.js` | Scanne le réseau, NUKE tout ce qui est possible, choisit la cible et lance `hack.js` partout | ~5 Go |
+| `buy-servers.js` | Achète / remplace des serveurs perso de N Go | ~6 Go |
+
+## Installation dans le jeu
+
+Dans le terminal du jeu, pour chaque fichier :
+
+```
+nano hack.js
+```
+
+coller le contenu, `Ctrl+S` pour sauvegarder, `Esc` pour fermer. Idem pour `deploy.js` et `buy-servers.js`.
+
+## Utilisation
+
+```
+run deploy.js              # cible choisie automatiquement
+run deploy.js joesguns     # cible forcée
+run deploy.js "" 8         # garder 8 Go libres sur home
+run buy-servers.js 8       # serveurs perso de 8 Go, puis relancer deploy.js
+```
+
+Relancer `deploy.js` à chaque fois que :
+- le niveau de hacking a bien monté (la cible change : n00dles → joesguns → phantasy…),
+- un nouveau programme de port est obtenu (`BruteSSH.exe`, `FTPCrack.exe`…),
+- on a acheté de la RAM ou des serveurs.
+
+## Premiers pas conseillés
+
+1. Rejoindre une université (Rothman, Sector-12) → cours gratuit « Computer Science » jusqu'au niveau ~10.
+2. `run deploy.js` dès que les scripts sont en place.
+3. Créer `BruteSSH.exe` (Create Program) puis `FTPCrack.exe` dès que possible.
+4. Investir l'argent : RAM de home (Alpha Ent. / boutique) et Hacknet au début, puis serveurs perso.
+5. Rejoindre CyberSec (backdoor sur `CSEC`) pour les premières augmentations.
