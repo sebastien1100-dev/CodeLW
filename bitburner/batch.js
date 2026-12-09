@@ -1,0 +1,183 @@
+/** Chef d'orchestre (batcher HWGW).
+ *  Prépare la cible (sécurité au minimum, argent au maximum), puis lance des
+ *  "batchs" : hack -> weaken -> grow -> weaken qui atterrissent dans cet ordre,
+ *  à 50 ms d'écart. Le serveur revient à l'état préparé après chaque batch,
+ *  donc on peut en enchaîner des centaines sans jamais le vider.
+ *  Usage : killall, puis run batch.js [cible] [réserveHomeGo=16]
+ *  Suivi : tail batch.js
+ *  @param {NS} ns */
+const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js" };
+const SPACER = 50;                 // ms entre deux atterrissages
+const HACK_SEC = 0.002, GROW_SEC = 0.004, WEAKEN_SEC = 0.05;
+const MAX_BATCHES = 1000;          // par manche, pour limiter le nombre de processus
+
+export async function main(ns) {
+  ns.disableLog("ALL");
+  const forced = ns.args[0] || "";
+  const reserve = Number(ns.args[1] ?? 16);
+  const ram = {};
+  for (const [k, f] of Object.entries(WORKERS)) ram[k] = ns.getScriptRam(f, "home");
+  let tag = 0;
+
+  // Au démarrage : on nettoie les anciens scripts (hack.js…) sur les autres machines
+  for (const h of rootAll(ns)) ns.killall(h);
+
+  while (true) {
+    const rooted = rootAll(ns);
+    for (const h of rooted) {
+      if (!ns.fileExists(WORKERS.weaken, h)) ns.scp(Object.values(WORKERS), h, "home");
+    }
+    const target = forced || pickTarget(ns, rooted);
+    const pool = makePool(ns, [...rooted, "home"], reserve);
+    const tW = ns.getWeakenTime(target);
+
+    // 1. Préparation tant que la cible n'est pas au min de sécurité / max d'argent
+    if (!isPrepped(ns, target)) {
+      const t = prepThreads(ns, target, capacity(pool, ram.weaken));
+      const tG = ns.getGrowTime(target);
+      run(ns, pool, WORKERS.weaken, t.w1, target, 0, tag++, ram.weaken);
+      run(ns, pool, WORKERS.grow, t.g, target, tW - tG + SPACER, tag++, ram.grow);
+      run(ns, pool, WORKERS.weaken, t.w2, target, 2 * SPACER, tag++, ram.weaken);
+      ns.print(`PRÉPA ${target} : weaken ${t.w1} + grow ${t.g} + weaken ${t.w2} | ${ns.format.time(tW)}`);
+      await ns.sleep(tW + 3 * SPACER + 500);
+      continue;
+    }
+
+    // 2. Manche de batchs
+    const tH = ns.getHackTime(target), tG = ns.getGrowTime(target);
+    const totalRam = pool.reduce((s, p) => s + p.free, 0);
+    const plan = bestPlan(ns, target, totalRam, tW, ram);
+    if (!plan) { ns.print("Pas assez de RAM pour un batch"); await ns.sleep(5000); continue; }
+
+    let launched = 0;
+    for (let k = 0; k < plan.n; k++) {
+      const off = k * 4 * SPACER;
+      const jobs = [
+        [WORKERS.hack, plan.h, tW - tH + off, ram.hack],
+        [WORKERS.weaken, plan.w1, SPACER + off, ram.weaken],
+        [WORKERS.grow, plan.g, tW - tG + 2 * SPACER + off, ram.grow],
+        [WORKERS.weaken, plan.w2, 3 * SPACER + off, ram.weaken],
+      ];
+      // Un batch part en entier ou pas du tout
+      const trial = pool.map(p => ({ ...p }));
+      const allocs = jobs.map(([, t, , r]) => allocate(trial, t, r));
+      if (allocs.some(a => !a)) break;
+      jobs.forEach(([script, , delay], i) => {
+        for (const [host, t] of allocs[i]) ns.exec(script, host, t, target, Math.max(0, Math.round(delay)), tag++);
+      });
+      pool.splice(0, pool.length, ...trial);
+      launched++;
+    }
+    const duration = tW + launched * 4 * SPACER + 500;
+    const gain = launched * plan.frac * ns.getServerMaxMoney(target);
+    ns.print(`BATCHS ${target} : ${launched} x ${(plan.frac * 100).toFixed(0)} % ` +
+      `(H${plan.h} W${plan.w1} G${plan.g} W${plan.w2}) ≈ ${ns.format.money(gain)} en ${ns.format.time(duration)}`);
+    await ns.sleep(duration);
+  }
+}
+
+/** Scanne le réseau, ouvre les ports et NUKE ; renvoie les serveurs rootés (hors home). */
+function rootAll(ns) {
+  const seen = new Set(["home"]), queue = ["home"], rooted = [];
+  const openers = [
+    ["BruteSSH.exe", ns.brutessh], ["FTPCrack.exe", ns.ftpcrack],
+    ["relaySMTP.exe", ns.relaysmtp], ["HTTPWorm.exe", ns.httpworm],
+    ["SQLInject.exe", ns.sqlinject],
+  ].filter(([file]) => ns.fileExists(file, "home"));
+  while (queue.length) {
+    for (const s of ns.scan(queue.shift())) {
+      if (seen.has(s)) continue;
+      seen.add(s); queue.push(s);
+      if (!ns.hasRootAccess(s) && ns.getServerNumPortsRequired(s) <= openers.length) {
+        for (const [, open] of openers) open(s);
+        ns.nuke(s);
+      }
+      if (ns.hasRootAccess(s)) rooted.push(s);
+    }
+  }
+  return rooted;
+}
+
+function pickTarget(ns, rooted) {
+  const level = ns.getHackingLevel();
+  let best = 0, target = "n00dles";
+  for (const s of rooted) {
+    const money = ns.getServerMaxMoney(s);
+    if (money <= 0 || ns.getServerRequiredHackingLevel(s) > Math.max(1, level / 2)) continue;
+    const score = money * Math.min(ns.getServerGrowth(s), 50) / ns.getServerMinSecurityLevel(s);
+    if (score > best) { best = score; target = s; }
+  }
+  return target;
+}
+
+function isPrepped(ns, t) {
+  return ns.getServerSecurityLevel(t) <= ns.getServerMinSecurityLevel(t) + 0.05 &&
+    ns.getServerMoneyAvailable(t) >= ns.getServerMaxMoney(t) * 0.99;
+}
+
+/** Threads de préparation, réduits si la RAM ne suffit pas (weaken d'abord). */
+function prepThreads(ns, target, cap) {
+  const max = ns.getServerMaxMoney(target), money = ns.getServerMoneyAvailable(target);
+  let w1 = Math.ceil((ns.getServerSecurityLevel(target) - ns.getServerMinSecurityLevel(target)) / WEAKEN_SEC);
+  let g = money < max * 0.99 ? Math.ceil(ns.growthAnalyze(target, max / Math.max(money, 1))) : 0;
+  let w2 = Math.ceil(g * GROW_SEC / WEAKEN_SEC);
+  if (w1 >= cap) return { w1: cap, g: 0, w2: 0 };
+  const rest = cap - w1;
+  if (g + w2 > rest) {
+    g = Math.max(0, Math.floor((rest - 1) / (1 + GROW_SEC / WEAKEN_SEC)));
+    w2 = Math.ceil(g * GROW_SEC / WEAKEN_SEC);
+  }
+  return { w1, g, w2 };
+}
+
+/** Teste plusieurs pourcentages de hack et garde celui qui rapporte le plus par seconde. */
+function bestPlan(ns, target, totalRam, tW, ram) {
+  const max = ns.getServerMaxMoney(target);
+  let best = null;
+  for (let pct = 2; pct <= 90; pct += 2) {
+    const want = pct / 100;
+    const exact = ns.hackAnalyzeThreads(target, max * want);
+    if (!(exact > 0)) continue;
+    const h = Math.max(1, Math.floor(exact));
+    const frac = Math.min(0.95, h * want / exact);
+    const g = Math.ceil(ns.growthAnalyze(target, 1 / (1 - frac)) * 1.1);
+    const w1 = Math.ceil(h * HACK_SEC / WEAKEN_SEC * 1.1);
+    const w2 = Math.ceil(g * GROW_SEC / WEAKEN_SEC * 1.1);
+    const batchRam = h * ram.hack + (w1 + w2) * ram.weaken + g * ram.grow;
+    const n = Math.min(MAX_BATCHES, Math.floor(totalRam * 0.95 / batchRam));
+    if (n < 1) continue;
+    const rate = n * frac / (tW + n * 4 * SPACER);
+    if (!best || rate > best.rate) best = { h, w1, g, w2, n, frac, rate };
+  }
+  return best;
+}
+
+function makePool(ns, hosts, reserve) {
+  return hosts.map(h => ({
+    h, free: ns.getServerMaxRam(h) - ns.getServerUsedRam(h) - (h === "home" ? reserve : 0),
+  })).filter(p => p.free > 0).sort((a, b) => b.free - a.free);
+}
+
+function capacity(pool, r) {
+  return pool.reduce((s, p) => s + Math.floor(p.free / r), 0);
+}
+
+/** Répartit des threads sur le pool (modifié) ; null si ça ne rentre pas. */
+function allocate(pool, threads, r) {
+  if (threads <= 0) return [];
+  if (capacity(pool, r) < threads) return null;
+  const out = [];
+  for (const p of pool) {
+    const t = Math.min(threads, Math.floor(p.free / r));
+    if (t <= 0) continue;
+    out.push([p.h, t]); p.free -= t * r; threads -= t;
+    if (threads <= 0) break;
+  }
+  return out;
+}
+
+/** Lance un job de préparation sur le pool (sans exigence de tout-ou-rien). */
+function run(ns, pool, script, threads, target, delay, tag, r) {
+  const a = allocate(pool, Math.min(threads, capacity(pool, r)), r) || [];
+  for (const [host, t] of a) ns.exec(script, host, t, target, Math.max(0, Math.round(delay)), tag);
+}

@@ -6,6 +6,8 @@ Scripts NS2 (`.js`) à copier dans le jeu.
 |---|---|---|
 | `hack.js` | Worker : weaken / grow / hack en boucle sur une cible | ~2,4 Go |
 | `deploy.js` | Scanne le réseau, NUKE tout ce qui est possible, choisit la cible et lance `hack.js` partout (sur home après s'être arrêté) | ~7 Go |
+| `batch.js` | Chef d'orchestre HWGW : prépare la cible puis enchaîne des batchs hack/weaken/grow/weaken synchronisés | ~8 Go |
+| `w-hack.js`, `w-grow.js`, `w-weaken.js` | Workers de `batch.js` (une action chacun) | ~1,7 Go |
 | `buy-servers.js` | Achète des serveurs perso de N Go puis améliore les plus petits (API v3 `ns.cloud`) | ~? Go (`mem`) |
 
 ## Installation dans le jeu
@@ -32,6 +34,17 @@ Relancer `deploy.js` à chaque fois que :
 - le niveau de hacking a bien monté (la cible change : n00dles → joesguns → phantasy…),
 - un nouveau programme de port est obtenu (`BruteSSH.exe`, `FTPCrack.exe`…),
 - on a acheté de la RAM ou des serveurs.
+
+## Chef d'orchestre (remplace deploy.js + hack.js)
+
+```
+killall
+run batch.js                 # cible automatique, 16 Go gardés libres sur home
+run batch.js max-hardware    # cible forcée
+tail batch.js                # suivre les manches (PRÉPA / BATCHS)
+```
+
+Il reprend tout seul les nouveaux serveurs (rootés ou achetés) à chaque manche.
 
 ## Premiers pas conseillés
 
