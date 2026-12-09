@@ -3,11 +3,12 @@
  *  "batchs" : hack -> weaken -> grow -> weaken qui atterrissent dans cet ordre,
  *  à 50 ms d'écart. Le serveur revient à l'état préparé après chaque batch,
  *  donc on peut en enchaîner des centaines sans jamais le vider.
- *  Usage : killall, puis run batch.js [--target nom] [--reserve 16] [--share 0.25]
+ *  Usage : killall, puis run batch.js [--target nom] [--reserve 16] [--share 0.25] [--xp 0.3]
  *    --share : part de la RAM prêtée aux factions (réputation), 0 = rien
+ *    --xp    : part de la RAM qui fait des weaken en boucle pour l'expérience, 0 = rien
  *  Suivi : la fenêtre s'ouvre toute seule (sinon : tail <pid>)
  *  @param {NS} ns */
-const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js", share: "w-share.js" };
+const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js", share: "w-share.js", xp: "w-xp.js" };
 const SPACER = 50;                 // ms entre deux atterrissages
 const HACK_SEC = 0.002, GROW_SEC = 0.004, WEAKEN_SEC = 0.05;
 const MAX_BATCHES = 1000;          // par manche, pour limiter le nombre de processus
@@ -15,10 +16,11 @@ const MAX_BATCHES = 1000;          // par manche, pour limiter le nombre de proc
 export async function main(ns) {
   ns.disableLog("ALL");
   ns.ui.openTail();   // ouvre la fenêtre de suivi automatiquement
-  const opts = ns.flags([["target", ""], ["reserve", 16], ["share", 0]]);
+  const opts = ns.flags([["target", ""], ["reserve", 16], ["share", 0], ["xp", 0]]);
   const forced = opts.target;
   const reserve = Number(opts.reserve);
   const shareFrac = Math.min(0.9, Math.max(0, Number(opts.share)));
+  const xpFrac = Math.min(0.9 - shareFrac, Math.max(0, Number(opts.xp)));
   const ram = {};
   for (const [k, f] of Object.entries(WORKERS)) ram[k] = ns.getScriptRam(f, "home");
   let tag = 0;
@@ -36,11 +38,19 @@ export async function main(ns) {
     const tW = ns.getWeakenTime(target);
 
     // 0. Partage : une part de la RAM pour les factions, pendant la durée de la manche
+    const all = pool.reduce((s, p) => s + p.free, 0);   // parts calculées sur la RAM libre totale
     if (shareFrac > 0) {
-      const all = pool.reduce((s, p) => s + p.free, 0);
       const want = Math.floor(all * shareFrac / ram.share);
       run(ns, pool, WORKERS.share, want, tW, null, tag++, ram.share);
       ns.print(`PARTAGE : ${want} threads, puissance x${ns.getSharePower().toFixed(3)}`);
+    }
+
+    // 0 bis. Expérience : weaken en boucle sur le serveur le plus rentable en exp/s
+    if (xpFrac > 0) {
+      const xpTarget = pickXpTarget(ns, rooted, target);
+      const want = Math.floor(all * xpFrac / ram.xp);
+      run(ns, pool, WORKERS.xp, want, xpTarget, tW, tag++, ram.xp);
+      ns.print(`EXPÉRIENCE : ${want} threads de weaken sur ${xpTarget} (${ns.format.time(ns.getWeakenTime(xpTarget))} par weaken)`);
     }
 
     // 1. Préparation tant que la cible n'est pas au min de sécurité / max d'argent
@@ -123,6 +133,17 @@ function pickTarget(ns, rooted) {
     if (score > best) { best = score; target = s; }
   }
   return target;
+}
+
+/** Exp d'un thread = 3 + 0,3 x sécurité de base ; on maximise exp / durée du weaken. */
+function pickXpTarget(ns, rooted, avoid) {
+  let best = -1, xpTarget = "n00dles";
+  for (const s of rooted) {
+    if (s === avoid || ns.getServerMaxMoney(s) <= 0) continue;
+    const score = (3 + 0.3 * ns.getServerBaseSecurityLevel(s)) / ns.getWeakenTime(s);
+    if (score > best) { best = score; xpTarget = s; }
+  }
+  return xpTarget;
 }
 
 function isPrepped(ns, t) {
