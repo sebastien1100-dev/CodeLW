@@ -19,6 +19,9 @@ def spend(name):
     # L'API attend les points achetés (vérifié le 09/12 : envoyer le capital renvoie not_enough_capital).
     bought = l["strength"]  # approximation : force achetée = force de base (les composants ne donnent pas de force)
     pts = capital.buy("stat", cap + capital.cost("stat", bought))[0] - bought
+    if pts <= 0:
+        print(f"{name} : capital libre {cap} insuffisant pour un point de force -> rien à faire")
+        return
     for val in (pts,):
         r = lw.api("POST", "leek/spend-capital", leek_id=lid, characteristics=json.dumps({"strength": val}))
         after = lw.leek(lid)
