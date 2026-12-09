@@ -72,7 +72,10 @@ export async function main(ns) {
     const gain = launched * plan.frac * ns.getServerMaxMoney(target);
     ns.print(`BATCHS ${target} : ${launched} x ${(plan.frac * 100).toFixed(0)} % ` +
       `(H${plan.h} W${plan.w1} G${plan.g} W${plan.w2}) ≈ ${ns.format.money(gain)} en ${ns.format.time(duration)}`);
+    const before = ns.getMoneySources().sinceInstall.hacking;
     await ns.sleep(duration);
+    const real = ns.getMoneySources().sinceInstall.hacking - before;
+    ns.print(`  réel : ${ns.format.money(real)} (${ns.format.money(real / duration * 1000)}/s)`);
   }
 }
 
