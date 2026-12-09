@@ -16,10 +16,10 @@ def spend(name):
     if lvl < 301 or cap <= 0:
         print(f"{name} : niveau {lvl}, capital libre {cap} -> rien à faire")
         return
-    # L'API attend soit le capital dépensé, soit les points achetés : on essaie le capital, puis les points.
+    # L'API attend les points achetés (vérifié le 09/12 : envoyer le capital renvoie not_enough_capital).
     bought = l["strength"]  # approximation : force achetée = force de base (les composants ne donnent pas de force)
     pts = capital.buy("stat", cap + capital.cost("stat", bought))[0] - bought
-    for val in (cap, pts):
+    for val in (pts,):
         r = lw.api("POST", "leek/spend-capital", leek_id=lid, characteristics=json.dumps({"strength": val}))
         after = lw.leek(lid)
         if after.get("capital", 0) < cap:
