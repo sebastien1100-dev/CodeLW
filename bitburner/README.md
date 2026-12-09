@@ -43,7 +43,7 @@ run batch.js                 # cible automatique, 16 Go gardés libres sur home
 run batch.js --target max-hardware   # cible forcée
 run batch.js --share 0.25    # 25 % de la RAM prêtée aux factions (réputation)
 run batch.js --reserve 32    # garder 32 Go libres sur home
-tail batch.js                # suivre les manches (PRÉPA / BATCHS)
+# la fenêtre de suivi s'ouvre toute seule (sinon : tail <pid>)
 ```
 
 Il reprend tout seul les nouveaux serveurs (rootés ou achetés) à chaque manche.

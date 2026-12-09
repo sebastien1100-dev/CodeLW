@@ -5,7 +5,7 @@
  *  donc on peut en enchaîner des centaines sans jamais le vider.
  *  Usage : killall, puis run batch.js [--target nom] [--reserve 16] [--share 0.25]
  *    --share : part de la RAM prêtée aux factions (réputation), 0 = rien
- *  Suivi : tail batch.js
+ *  Suivi : la fenêtre s'ouvre toute seule (sinon : tail <pid>)
  *  @param {NS} ns */
 const WORKERS = { hack: "w-hack.js", grow: "w-grow.js", weaken: "w-weaken.js", share: "w-share.js" };
 const SPACER = 50;                 // ms entre deux atterrissages
@@ -14,6 +14,7 @@ const MAX_BATCHES = 1000;          // par manche, pour limiter le nombre de proc
 
 export async function main(ns) {
   ns.disableLog("ALL");
+  ns.ui.openTail();   // ouvre la fenêtre de suivi automatiquement
   const opts = ns.flags([["target", ""], ["reserve", 16], ["share", 0]]);
   const forced = opts.target;
   const reserve = Number(opts.reserve);
