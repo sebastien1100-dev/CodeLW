@@ -6,7 +6,7 @@ Scripts NS2 (`.js`) à copier dans le jeu.
 |---|---|---|
 | `hack.js` | Worker : weaken / grow / hack en boucle sur une cible | ~2,4 Go |
 | `deploy.js` | Scanne le réseau, NUKE tout ce qui est possible, choisit la cible et lance `hack.js` partout (sur home après s'être arrêté) | ~7 Go |
-| `buy-servers.js` | Achète / remplace des serveurs perso de N Go | ~6 Go |
+| `buy-servers.js` | Achète des serveurs perso de N Go puis améliore les plus petits (API v3 `ns.cloud`) | ~? Go (`mem`) |
 
 ## Installation dans le jeu
 
@@ -25,7 +25,7 @@ killall                    # libérer home avant de redéployer
 run deploy.js              # cible choisie automatiquement
 run deploy.js joesguns     # cible forcée
 run deploy.js "" 8         # garder 8 Go libres sur home (quand home aura plus de RAM)
-run buy-servers.js 8       # serveurs perso de 8 Go, puis relancer deploy.js
+run buy-servers.js 64      # serveurs perso de 64 Go, puis relancer deploy.js
 ```
 
 Relancer `deploy.js` à chaque fois que :
