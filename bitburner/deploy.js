@@ -1,11 +1,11 @@
 /** Scanne tout le réseau, prend le root partout où c'est possible,
  *  choisit la meilleure cible et lance hack.js au maximum de threads
  *  sur chaque machine rootée, puis sur home une fois terminé.
- *  Usage : killall puis run deploy.js [cible] [réserveHomeGo=0]
+ *  Usage : killall puis run deploy.js [cible] [réserveHomeGo=16 si home ≥ 64 Go, sinon 0]
  *  @param {NS} ns */
 export async function main(ns) {
   const WORKER = "hack.js";
-  const homeReserve = Number(ns.args[1] ?? 0);
+  const homeReserve = Number(ns.args[1] ?? (ns.getServerMaxRam("home") >= 64 ? 16 : 0));
 
   // 1. Parcours du réseau
   const servers = [];
@@ -42,8 +42,8 @@ export async function main(ns) {
     for (const s of rooted) {
       const money = ns.getServerMaxMoney(s);
       if (money <= 0 || ns.getServerRequiredHackingLevel(s) > Math.max(1, level / 2)) continue;
-      // la croissance compte : un serveur qui pousse lentement met des heures à se remplir
-      const score = money * ns.getServerGrowth(s) / ns.getServerMinSecurityLevel(s);
+      // croissance plafonnée : écarte les serveurs très lents à remplir sans tout donner à n00dles
+      const score = money * Math.min(ns.getServerGrowth(s), 50) / ns.getServerMinSecurityLevel(s);
       if (score > best) { best = score; target = s; }
     }
   }
