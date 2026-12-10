@@ -8,6 +8,7 @@ Scripts NS2 (`.js`) à copier dans le jeu.
 | `deploy.js` | Scanne le réseau, NUKE tout ce qui est possible, choisit la cible et lance `hack.js` partout (sur home après s'être arrêté) | ~7 Go |
 | `batch.js` | Chef d'orchestre HWGW : prépare la cible puis enchaîne des batchs hack/weaken/grow/weaken synchronisés | ~8 Go |
 | `w-hack.js`, `w-grow.js`, `w-weaken.js`, `w-share.js`, `w-xp.js` | Workers de `batch.js` (une action chacun ; share = réputation, xp = expérience) | ~1,7 Go (share 4 Go) |
+| `path.js` | Affiche le chemin vers un serveur et la commande connect…; backdoor à copier | ~1,8 Go |
 | `buy-servers.js` | Achète des serveurs perso de N Go puis améliore les plus petits (API v3 `ns.cloud`) | ~? Go (`mem`) |
 
 ## Installation dans le jeu
