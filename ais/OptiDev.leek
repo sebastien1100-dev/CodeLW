@@ -453,17 +453,6 @@ function cleanseIfPoisoned() {
 	for (var c in CLEANSE_CHIPS) if (chipReady(c)) { useChip(c, ME); return; }
 }
 
-// ennemi très protégé à portée : lui retirer ses boucliers (libération) avant de frapper
-function stripShields(e) {
-	if (e == null || (getAbsoluteShield(e) < 60 && getRelativeShield(e) < 20)) return false;
-	for (var c in CLEANSE_CHIPS) {
-		var debuff = false;
-		for (var ef in getChipEffects(c)) if (ef[0] == EFFECT_DEBUFF) debuff = true;
-		if (debuff && chipReady(c) && getTP() - getChipCost(c) >= 6 && canUseChip(c, e)) { useChip(c, e); return true; }
-	}
-	return false;
-}
-
 function enemyThreatens() {
 	// un ennemi peut-il me toucher au prochain tour ? (approximation)
 	for (var e in threats()) {
@@ -697,7 +686,10 @@ global SUPPORT_MIN_SCIENCE = 200;
 // soutien seulement sans stat offensive : beaucoup de science, et moins de 200 en force comme en magie
 // (un poireau magie ou force qui a aussi de la science reste attaquant)
 function isSupport() {
-	return getScience() >= SUPPORT_MIN_SCIENCE && getStrength() < 200 && getMagic() < 200;
+	if (getScience() < SUPPORT_MIN_SCIENCE || getStrength() >= 200 || getMagic() >= 200) return false;
+	// soutien seulement s'il reste un autre poireau allié à soutenir (en solo, un soutien ne fait rien)
+	for (var a in getAliveAllies()) if (a != getEntity() && !isSummon(a)) return true;
+	return false;
 }
 
 // alliés combattants (poireaux, pas les bulbes), le plus proche de l'ennemi d'abord
@@ -922,7 +914,6 @@ if (isSupport()) {
 		for (var c in STR_BUFF_CHIPS) {
 			if (chipReady(c) && getTP() - getChipCost(c) >= 6) useChip(c, ME);
 		}
-		if (plan != null && stripShields(plan[2])) plan = planAttack(getTP());
 		// jusqu'à 3 passes (si la cible meurt on retarget)
 		for (var pass = 0; pass < 3 && plan != null && getTP() > 0; pass++) {
 			execute(plan);

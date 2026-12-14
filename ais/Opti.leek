@@ -686,7 +686,10 @@ global SUPPORT_MIN_SCIENCE = 200;
 // soutien seulement sans stat offensive : beaucoup de science, et moins de 200 en force comme en magie
 // (un poireau magie ou force qui a aussi de la science reste attaquant)
 function isSupport() {
-	return getScience() >= SUPPORT_MIN_SCIENCE && getStrength() < 200 && getMagic() < 200;
+	if (getScience() < SUPPORT_MIN_SCIENCE || getStrength() >= 200 || getMagic() >= 200) return false;
+	// soutien seulement s'il reste un autre poireau allié à soutenir (en solo, un soutien ne fait rien)
+	for (var a in getAliveAllies()) if (a != getEntity() && !isSummon(a)) return true;
+	return false;
 }
 
 // alliés combattants (poireaux, pas les bulbes), le plus proche de l'ennemi d'abord
