@@ -852,6 +852,14 @@ function enemiesTurtle() {
 	return n > 0;
 }
 
+// duel : l'adversaire est sous la moitié de sa vie, on le poursuit avant qu'il se soigne
+global PRESS_RATIO = 0.5;
+function pressWeak() {
+	var leek = null, n = 0;
+	for (var e in threats()) if (!isSummon(e)) { leek = e; n++; }
+	return n == 1 && lifeRatio(leek) < PRESS_RATIO;
+}
+
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
@@ -924,7 +932,7 @@ if (isSupport()) {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
 		summonBulbs();
-		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
+		if (isStalled() || enemiesTurtle() || pressWeak()) { hunt(); hunting = true; }
 		else position();
 	}
 
