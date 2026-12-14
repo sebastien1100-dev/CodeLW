@@ -113,9 +113,11 @@ def choose(candidates, key_of, kind):
         return random.choice(candidates)
     rec = records(mem)
     prior = prior_of(rec, kind)
-    scored = [(win_chance(rec, key_of(o), prior), random.random(), o) for o in candidates]
-    scored.sort(key=lambda s: (-s[0], s[1]))
-    return scored[0][2]
+    # à chance estimée égale, le moins fort d'abord (talent : historique d'équipe 76 % contre le tiers le plus faible,
+    # 41 % contre le tiers le plus fort), puis le hasard
+    scored = [(win_chance(rec, key_of(o), prior), o.get("talent", 0), random.random(), o) for o in candidates]
+    scored.sort(key=lambda s: (-s[0], s[1], s[2]))
+    return scored[0][3]
 
 
 def summary():
