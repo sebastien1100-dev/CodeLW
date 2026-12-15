@@ -797,7 +797,7 @@ global LAST_SIG = -1;
 global LAST_CHANGE = 1;
 function updateStall() {
 	var sig = getLife();
-	for (var e in threats()) sig += getLife(e);
+	for (var e in threats()) if (!isSummon(e)) sig += getLife(e);  // bulbes exclus : une invocation ne compte pas comme une action
 	if (sig != LAST_SIG) { LAST_SIG = sig; LAST_CHANGE = getTurn(); }
 }
 // ---------- posture de l'adversaire ----------
@@ -850,14 +850,6 @@ function enemiesTurtle() {
 		n++;
 	}
 	return n > 0;
-}
-
-// duel : l'adversaire est sous la moitié de sa vie, on le poursuit avant qu'il se soigne
-global PRESS_RATIO = 0.5;
-function pressWeak() {
-	var leek = null, n = 0;
-	for (var e in threats()) if (!isSummon(e)) { leek = e; n++; }
-	return n == 1 && lifeRatio(leek) < PRESS_RATIO;
 }
 
 function isStalled() {
@@ -932,7 +924,7 @@ if (isSupport()) {
 		// rien à portée : on invoque, puis on se place à la limite de la zone de menace ennemie,
 		// sauf si plus rien ne se passe depuis plusieurs tours : on va chercher l'adversaire
 		summonBulbs();
-		if (isStalled() || enemiesTurtle() || pressWeak()) { hunt(); hunting = true; }
+		if (isStalled() || enemiesTurtle()) { hunt(); hunting = true; }
 		else position();
 	}
 
