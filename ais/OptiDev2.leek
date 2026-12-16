@@ -682,7 +682,7 @@ function summonBulbs() {
 // =====================================================================
 //  Rôle soutien (poireau "science") : booste, protège et soigne les alliés
 // =====================================================================
-global SUPPORT_MIN_SCIENCE = 200;
+global SUPPORT_MIN_SCIENCE = 9999;  // rôle soutien coupé le 16/12 : manche 3 éleveur 18V/12D avec, 30V/1D sans ; aucun effet sur nos poireaux (force ≥ 200)
 // soutien seulement sans stat offensive : beaucoup de science, et moins de 200 en force comme en magie
 // (un poireau magie ou force qui a aussi de la science reste attaquant)
 function isSupport() {
@@ -852,7 +852,7 @@ function enemiesTurtle() {
 	return n > 0;
 }
 
-global TEAM_STALL_TURNS = 7;
+global TEAM_STALL_TURNS = 7;  // essai en vrai du 16/12 au 18/12 : chasse aussi en combat à plusieurs
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
