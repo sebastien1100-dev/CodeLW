@@ -14,7 +14,7 @@ global SAFE_RATIO = 0.05;
 global CHEST_KILL_BONUS = 3000;  // chasse aux coffres : bonus pour achever un coffre (x valeur)
 global CHEST_CHIP_W = 0.05;  // chasse aux coffres : valeur d'un tir qui n'achève pas le coffre (il se soigne)
 global CHEST_REACH = 7;      // chasse aux coffres : portée de riposte d'un coffre (estimation)
-global STALL_TURNS = 2;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
+global STALL_TURNS = 4;     // tours sans aucun dégât échangé avant d'aller chercher l'adversaire
 global SUPPORT_RANGE = 5;   // portée typique des boosts sur allié
 global FOCUS_MULT = 1.4;    // bonus pour la cible commune de l'équipe (combats à plusieurs)   // en dessous de ce % de ma vie, une case est considérée sûre
 global BOOTS_MIN_SCORE = 500;  // valeur mini d'une attaque pour justifier les bottes
@@ -852,11 +852,12 @@ function enemiesTurtle() {
 	return n > 0;
 }
 
+global TEAM_STALL_TURNS = 4;
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
 	for (var e in threats()) if (!isSummon(e)) leeks++;
-	return leeks == 1 && getTurn() - LAST_CHANGE >= STALL_TURNS;
+	return leeks >= 1 && getTurn() - LAST_CHANGE >= (leeks == 1 ? STALL_TURNS : TEAM_STALL_TURNS);
 }
 
 // chasse : marcher vers la case d'attaque la plus proche (par le chemin réel, obstacles compris)

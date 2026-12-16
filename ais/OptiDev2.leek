@@ -6,7 +6,7 @@
 // =====================================================================
 
 global ME = getEntity();
-global AGGRO_TURN = 10;  // après ce tour on arrête de jouer la prudence
+global AGGRO_TURN = 20;  // après ce tour on arrête de jouer la prudence
 global USE_BULBS = true;
 global DANGER_W = 0.6;      // poids des dégâts encaissables dans le choix de la case d'attaque
 global LOS_FACTOR = 0.6;    // dégâts attendus d'un ennemi sans ligne de vue actuelle
@@ -852,11 +852,12 @@ function enemiesTurtle() {
 	return n > 0;
 }
 
+global TEAM_STALL_TURNS = 7;
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
 	for (var e in threats()) if (!isSummon(e)) leeks++;
-	return leeks == 1 && getTurn() - LAST_CHANGE >= STALL_TURNS;
+	return leeks >= 1 && getTurn() - LAST_CHANGE >= (leeks == 1 ? STALL_TURNS : TEAM_STALL_TURNS);
 }
 
 // chasse : marcher vers la case d'attaque la plus proche (par le chemin réel, obstacles compris)
