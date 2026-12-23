@@ -2980,5 +2980,95 @@
     "template": 381
    }
   ]
+ },
+ "sebo_rhino_au_lieu_hache": {
+  "weapons": [
+   "laser",
+   "rhino",
+   "katana",
+   "m_laser"
+  ],
+  "chips": [
+   "helmet",
+   "motivation",
+   "cure",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb"
+  ]
+ },
+ "sebo_armes_comme_jessy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "helmet",
+   "motivation",
+   "cure",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb"
+  ]
+ },
+ "sebo_laser_rhino_sabre": {
+  "weapons": [
+   "laser",
+   "rhino",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "helmet",
+   "motivation",
+   "cure",
+   "flash",
+   "puny_bulb",
+   "stalactite",
+   "liberation",
+   "rockfall",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "devil_strike",
+   "healer_bulb",
+   "winged_boots",
+   "lightning",
+   "fortress",
+   "burning",
+   "metallic_bulb"
+  ]
  }
 }
