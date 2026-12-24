@@ -3070,5 +3070,245 @@
    "burning",
    "metallic_bulb"
   ]
+ },
+ "jessy_grenade_launcher_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "grenade_launcher",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "jessy_electrisor_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "jessy_b_laser_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "b_laser",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "jessy_grenade_au_lieu_katana": {
+  "weapons": [
+   "rhino",
+   "grenade_launcher",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "Enzo_grenade_launcher_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "grenade_launcher",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "Enzo_electrisor_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "electrisor",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "Enzo_b_laser_au_lieu_heavy": {
+  "weapons": [
+   "rhino",
+   "katana",
+   "b_laser",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
+ },
+ "Enzo_grenade_au_lieu_katana": {
+  "weapons": [
+   "rhino",
+   "grenade_launcher",
+   "heavy_sword",
+   "m_laser"
+  ],
+  "chips": [
+   "protein",
+   "motivation",
+   "knowledge",
+   "stalactite",
+   "liberation",
+   "armoring",
+   "rockfall",
+   "vaccine",
+   "iceberg",
+   "antidote",
+   "regeneration",
+   "steroid",
+   "adrenaline",
+   "meteorite",
+   "remission",
+   "lightning",
+   "serum",
+   "teleportation",
+   "elevation",
+   "metallic_bulb"
+  ]
  }
 }
