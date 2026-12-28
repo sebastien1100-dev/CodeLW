@@ -648,6 +648,24 @@ function bulbAI() {
 	// placement complet seulement s'il reste du budget ; sinon simple repli loin de l'ennemi le plus proche
 	if (!busy(0.3)) position();
 	else if (e != null && isAlive(e) && getMP() > 0) moveAwayFrom(e);
+	unblockAllies();
+}
+
+// cases voisines libres (ni obstacle ni entité)
+function freeAround(cell) {
+	var n = 0, x = getCellX(cell), y = getCellY(cell);
+	for (var d in [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+		var c = getCellFromXY(x + d[0], y + d[1]);
+		if (c != null && !isObstacle(c) && isEmptyCell(c)) n++;
+	}
+	return n;
+}
+// un bulbe ne doit jamais boucher la dernière sortie d'un poireau allié (cul-de-sac : poireau enfermé jusqu'au tour 64)
+function unblockAllies() {
+	for (var a in getAliveAllies()) {
+		if (isSummon(a) || getMP() <= 0) continue;
+		if (getCellDistance(getCell(), getCell(a)) == 1 && freeAround(getCell(a)) == 0) moveAwayFrom(a);
+	}
 }
 
 // invoque les bulbes prêts (les plus chers d'abord), sur une case libre loin des ennemis
