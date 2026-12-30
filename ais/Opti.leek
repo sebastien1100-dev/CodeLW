@@ -319,7 +319,8 @@ function targetScore(e, dmg) {
 	var s = min(dmg, life);
 	if (dmg >= life) s += KILL_BONUS + life * 0.5;
 	if (isSummon(e)) s *= SUMMON_WEIGHT;
-	if (isChestHunt() && chestValue(e) > 0) {
+	if (chestValue(e) > 0) {
+		// (vaut aussi pour les coffres qui apparaissent dans les combats normaux)
 		// un coffre se soigne entièrement à chaque tour : l'entamer ne sert à rien ;
 		// le butin va à celui qui l'achève : on ne le vise que pour le coup final
 		if (dmg >= getLife(e)) s += CHEST_KILL_BONUS * chestValue(e);
@@ -814,7 +815,7 @@ global LAST_SIG = -1;
 global LAST_CHANGE = 1;
 function updateStall() {
 	var sig = getLife();
-	for (var e in threats()) if (!isSummon(e)) sig += getLife(e);  // bulbes exclus : une invocation ne compte pas comme une action
+	for (var e in threats()) if (!isSummon(e) && chestValue(e) == 0) sig += getLife(e);  // bulbes et coffres exclus : un adversaire qui tape un coffre ne nous fait rien
 	if (sig != LAST_SIG) { LAST_SIG = sig; LAST_CHANGE = getTurn(); }
 }
 // ---------- posture de l'adversaire ----------
@@ -872,7 +873,7 @@ function enemiesTurtle() {
 function isStalled() {
 	// seulement en duel (un seul poireau ennemi) : en équipe, la chasse n'a pas montré de gain
 	var leeks = 0;
-	for (var e in threats()) if (!isSummon(e)) leeks++;
+	for (var e in threats()) if (!isSummon(e) && chestValue(e) == 0) leeks++;
 	return leeks == 1 && getTurn() - LAST_CHANGE >= STALL_TURNS;
 }
 
