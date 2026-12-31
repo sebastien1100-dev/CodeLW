@@ -1,7 +1,8 @@
 # Outils Leek Wars
 
-Scripts pour tester et piloter les IA du compte depuis un environnement où le proxy injecte la
-clé API Leek Wars (aucun secret dans le dépôt).
+Scripts pour tester et piloter les IA du compte (aucun secret dans le dépôt). Dans le cloud, un
+proxy injecte la clé API Leek Wars. Sur un PC, `lw.py` la lit dans `~/.leekwars/token` ou dans la
+variable `LW_API_KEY` ; le rôle `player` suffit, sauf pour `level301.py` (rôle `account`).
 
 | Fichier | Rôle |
 |---|---|

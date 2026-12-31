@@ -813,10 +813,27 @@ function supportTurn() {
 // "signature" du combat : ma vie + la vie des ennemis ; si rien ne bouge pendant STALL_TURNS tours, on chasse
 global LAST_SIG = -1;
 global LAST_CHANGE = 1;
+global LAST_LIFE = -1;        // ma vie au début de mon tour précédent
+global LAST_CHEST = false;    // un coffre était en vie à mon tour précédent
+global DEALT = false;         // j'ai blessé un ennemi (hors coffres et bulbes) à mon tour précédent
+function chestAlive() {
+	for (var e in getAliveEnemies()) if (chestValue(e) > 0) return true;
+	return false;
+}
 function updateStall() {
-	var sig = getLife();
+	var life = getLife();
+	var sig = life;
 	for (var e in threats()) if (!isSummon(e) && chestValue(e) == 0) sig += getLife(e);  // bulbes et coffres exclus : un adversaire qui tape un coffre ne nous fait rien
-	if (sig != LAST_SIG) { LAST_SIG = sig; LAST_CHANGE = getTurn(); }
+	var chest = !isChestHunt() && chestAlive();
+	var moved = sig != LAST_SIG;
+	// un coffre blesse aussi l'adversaire (qui se soigne en le frappant) : la vie adverse ne prouve plus que
+	// le combat avance. On ne compte alors que ma vie et mes propres coups (y compris au tour qui suit la mort du coffre)
+	if (chest || LAST_CHEST) moved = life != LAST_LIFE || DEALT;
+	if (moved) LAST_CHANGE = getTurn();
+	LAST_SIG = sig;
+	LAST_LIFE = life;
+	LAST_CHEST = chest;
+	DEALT = false;
 }
 // ---------- posture de l'adversaire ----------
 // en fin de tour on note la case et la vie de chaque ennemi ; au tour suivant on regarde ce qu'il a fait :
@@ -879,8 +896,19 @@ function isStalled() {
 
 // chasse : marcher vers la case d'attaque la plus proche (par le chemin réel, obstacles compris)
 // de l'ennemi le plus proche, pour pouvoir frapper au tour suivant
+function huntTarget() {
+	if (isChestHunt() || !chestAlive()) return nearestFoe();
+	// combat normal avec un coffre : aller vers l'adversaire, pas vers le coffre
+	var best = null, bd = 100000;
+	for (var e in foes()) {
+		if (chestValue(e) > 0) continue;
+		var d = getCellDistance(getCell(), getCell(e));
+		if (d < bd) { bd = d; best = e; }
+	}
+	return best != null ? best : nearestFoe();
+}
 function hunt() {
-	var target = nearestFoe();
+	var target = huntTarget();
 	if (target == null || getMP() <= 0) return;
 	for (var c in MP_BUFF_CHIPS) if (chipReady(c)) { useChip(c, ME); break; }
 	var best = null, bestLen = 100000;
@@ -934,7 +962,10 @@ if (isSupport()) {
 		}
 		// jusqu'à 3 passes (si la cible meurt on retarget)
 		for (var pass = 0; pass < 3 && plan != null && getTP() > 0; pass++) {
+			var hit = plan[2];
+			var before = getLife(hit);
 			execute(plan);
+			if (!isSummon(hit) && chestValue(hit) == 0 && (!isAlive(hit) || getLife(hit) < before)) DEALT = true;
 			plan = planAttack(getTP());
 			if (plan != null && plan[1] != getCell() && getMP() == 0) plan = null;
 		}
