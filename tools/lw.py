@@ -1,7 +1,8 @@
 """Accès à l'API Leek Wars (https://leekwars.com/api/) et utilitaires communs.
 
-L'authentification est faite par le proxy de l'environnement (clé API injectée dans
-l'en-tête Authorization) : aucun secret n'est stocké ici.
+Dans le cloud, l'authentification est faite par le proxy de l'environnement (clé API injectée
+dans l'en-tête Authorization). Sur un PC, la clé est lue dans la variable LW_API_KEY ou dans le
+fichier ~/.leekwars/token, hors du dépôt : aucun secret n'est stocké ici.
 """
 import json
 import os
@@ -14,7 +15,33 @@ LEEKS = {"sebo": 15677, "jessy": 17004, "Enzo": 19177, "Kador": 24610}
 BOTS = ("domingo", "betalpha", "tisma", "guj", "hachess", "rex")
 CACHE = os.path.join(os.path.dirname(__file__), "cache")
 
+TOKEN_FILE = os.path.join(os.path.expanduser("~"), ".leekwars", "token")
+
 _last_call = 0.0
+
+
+def _token():
+    """Clé API locale, ou None (cloud : le proxy l'ajoute)."""
+    tok = os.environ.get("LW_API_KEY")
+    if not tok and os.path.exists(TOKEN_FILE):
+        with open(TOKEN_FILE, encoding="utf-8") as f:
+            tok = f.read()
+    return (tok or "").strip() or None
+
+
+def _curl(args):
+    """Appelle curl, arguments passés par l'entrée standard (curl -K -).
+
+    La clé n'apparaît pas dans la liste des processus, et le code d'une IA (> 32 Ko) dépasse la
+    longueur de ligne de commande permise par Windows.
+    """
+    def quote(v):
+        for a, b in (("\\", "\\\\"), ('"', '\\"'), ("\n", "\\n"), ("\r", "\\r"), ("\t", "\\t")):
+            v = v.replace(a, b)
+        return '"' + v + '"'
+    config = "\n".join(f"{k} = {quote(v)}" for k, v in args)
+    return subprocess.run(["curl", "-s", "-K", "-"], input=config, capture_output=True,
+                          text=True, encoding="utf-8").stdout
 
 
 def api(method, endpoint, **fields):
@@ -29,13 +56,15 @@ def api(method, endpoint, **fields):
         if wait > 0:
             time.sleep(wait)
         _last_call = time.time()
-        cmd = ["curl", "-s", "-X", method]
+        args = [("url", API + endpoint), ("request", method)]
+        tok = _token()
+        if tok:
+            args.append(("header", "Authorization: Bearer " + tok))
         if method == "DELETE":
-            cmd += ["-H", "Content-Type: application/json", "-d", json.dumps(fields)]
+            args += [("header", "Content-Type: application/json"), ("data", json.dumps(fields))]
         else:
-            for k, v in fields.items():
-                cmd += ["--form-string", f"{k}={v}"]
-        out = subprocess.run(cmd + [API + endpoint], capture_output=True, text=True).stdout
+            args += [("form-string", f"{k}={v}") for k, v in fields.items()]
+        out = _curl(args)
         try:
             res = json.loads(out)
         except ValueError:
